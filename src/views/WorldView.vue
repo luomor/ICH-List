@@ -1,29 +1,40 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Search, ChevronDown, RotateCcw, SearchX, ArrowDown, Globe2 } from 'lucide-vue-next'
+import { Search, ChevronDown, RotateCcw, SearchX, ArrowDown, Globe2, Info } from 'lucide-vue-next'
 import HeritageCard from '../components/HeritageCard.vue'
-import { worldHeritage, worldRegions, categories } from '../data/heritage'
+import worldHeritage from '../data/official/world.json'
+import metadata from '../data/official/metadata.json'
 
 const emit = defineEmits(['open-detail'])
 const route = useRoute()
 const query = ref('')
-const selectedRegion = ref('all')
-const selectedCountry = ref(route.query.country || 'all')
-const selectedCategory = ref('all')
+const selectedCountry = ref('all')
+const selectedType = ref('all')
+const selectedYear = ref('all')
 const sortMode = ref('default')
 const visibleCount = ref(9)
 
-const countries = [...new Set(worldHeritage.map((item) => item.country))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
+const countries = [...new Set(worldHeritage.flatMap((item) => item.countries))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
+const listTypes = [...new Set(worldHeritage.map((item) => item.listType))]
+const years = [...new Set(worldHeritage.map((item) => item.year).filter(Boolean))].sort((a, b) => b - a)
+
+function resolveCountry(value) {
+  if (!value) return 'all'
+  if (countries.includes(value)) return value
+  if (value === '中国') return countries.find((name) => name.includes('中华')) || 'all'
+  return countries.find((name) => name.includes(value)) || 'all'
+}
+selectedCountry.value = resolveCountry(route.query.country)
 
 const filteredItems = computed(() => {
   const keyword = query.value.trim().toLowerCase()
   const result = worldHeritage.filter((item) => {
-    const matchesKeyword = !keyword || [item.title, item.english, item.country, item.category, item.excerpt].join(' ').toLowerCase().includes(keyword)
-    const matchesRegion = selectedRegion.value === 'all' || item.region === selectedRegion.value
-    const matchesCountry = selectedCountry.value === 'all' || item.country === selectedCountry.value
-    const matchesCategory = selectedCategory.value === 'all' || item.category === selectedCategory.value
-    return matchesKeyword && matchesRegion && matchesCountry && matchesCategory
+    const matchesKeyword = !keyword || [item.title, item.english, item.country, item.listType, item.excerpt].join(' ').toLowerCase().includes(keyword)
+    const matchesCountry = selectedCountry.value === 'all' || item.countries.includes(selectedCountry.value) || item.country.includes(selectedCountry.value)
+    const matchesType = selectedType.value === 'all' || item.listType === selectedType.value
+    const matchesYear = selectedYear.value === 'all' || item.year === Number(selectedYear.value)
+    return matchesKeyword && matchesCountry && matchesType && matchesYear
   })
   if (sortMode.value === 'year-desc') return [...result].sort((a, b) => b.year - a.year)
   if (sortMode.value === 'year-asc') return [...result].sort((a, b) => a.year - b.year)
@@ -32,27 +43,17 @@ const filteredItems = computed(() => {
 })
 
 const visibleItems = computed(() => filteredItems.value.slice(0, visibleCount.value))
-const hasFilters = computed(() => query.value || selectedRegion.value !== 'all' || selectedCountry.value !== 'all' || selectedCategory.value !== 'all')
-
-function setRegion(region) {
-  selectedRegion.value = region
-  selectedCountry.value = 'all'
-}
+const hasFilters = computed(() => query.value || selectedCountry.value !== 'all' || selectedType.value !== 'all' || selectedYear.value !== 'all')
 
 function resetFilters() {
   query.value = ''
-  selectedRegion.value = 'all'
   selectedCountry.value = 'all'
-  selectedCategory.value = 'all'
+  selectedType.value = 'all'
+  selectedYear.value = 'all'
 }
 
-watch([query, selectedRegion, selectedCountry, selectedCategory], () => { visibleCount.value = 9 })
-watch(() => route.query.country, (country) => {
-  if (country && countries.includes(country)) {
-    selectedCountry.value = country
-    selectedRegion.value = 'all'
-  }
-})
+watch([query, selectedCountry, selectedType, selectedYear], () => { visibleCount.value = 9 })
+watch(() => route.query.country, (country) => { selectedCountry.value = resolveCountry(country) })
 </script>
 
 <template>
@@ -63,77 +64,45 @@ watch(() => route.query.country, (country) => {
         <div>
           <div class="mb-5 flex items-center gap-3 text-xs text-paper/45"><RouterLink to="/" class="hover:text-paper">首页</RouterLink><span class="h-px w-5 bg-paper/30"></span><span>世界非遗</span></div>
           <h1 class="font-serif text-5xl font-semibold tracking-[0.08em] sm:text-6xl">世界非遗</h1>
-          <p class="mt-4 font-serif text-lg italic text-gold/80">Intangible Heritage Around the World</p>
+          <p class="mt-4 font-serif text-lg italic text-gold/80">UNESCO Lists of Intangible Cultural Heritage</p>
         </div>
-        <p class="max-w-md border-l border-gold/40 pl-5 text-sm leading-7 text-paper/60">跨越国家与语言，按地域寻找不同社区世代相传的文化表达。这里呈现 UNESCO 人类非物质文化遗产代表作名录精选项目。</p>
+        <p class="max-w-md border-l border-gold/40 pl-5 text-sm leading-7 text-paper/60">涵盖人类非物质文化遗产代表作名录、急需保护的非物质文化遗产名录和优秀保护实践名册，支持按申报国家查询。</p>
       </div>
     </section>
 
     <section class="paper-texture min-h-[700px] pb-24">
       <div class="mx-auto max-w-site px-5 sm:px-8 lg:px-12">
         <div class="relative -mt-1 border-b border-ink/15 bg-paper-light py-7">
-          <div class="flex flex-col gap-4 lg:flex-row">
-            <label class="relative flex h-12 flex-1 items-center border border-ink/20 bg-white/40 px-4 focus-within:border-cinnabar">
+          <div class="grid gap-4 lg:grid-cols-[1fr_220px_250px_150px]">
+            <label class="relative flex h-12 items-center border border-ink/20 bg-white/40 px-4 focus-within:border-cinnabar">
               <Search :size="18" class="mr-3 shrink-0 text-ink/40" />
-              <input v-model="query" type="search" class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink/35" placeholder="搜索项目名称或关键词" aria-label="搜索世界非遗" />
+              <input v-model="query" type="search" class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink/35" placeholder="搜索中文或英文项目名称" aria-label="搜索世界非遗" />
             </label>
-            <div class="grid gap-4 sm:grid-cols-2 lg:flex">
-              <label class="relative">
-                <span class="sr-only">选择国家</span>
-                <select v-model="selectedCountry" class="h-12 w-full appearance-none border border-ink/20 bg-paper-light py-0 pl-4 pr-11 text-sm text-ink outline-none focus:border-cinnabar lg:w-48">
-                  <option value="all">全部国家</option>
-                  <option v-for="country in countries" :key="country" :value="country">{{ country }}</option>
-                </select>
-                <ChevronDown :size="16" class="pointer-events-none absolute right-4 top-4 text-ink/45" />
-              </label>
-              <label class="relative">
-                <span class="sr-only">选择遗产类别</span>
-                <select v-model="selectedCategory" class="h-12 w-full appearance-none border border-ink/20 bg-paper-light py-0 pl-4 pr-11 text-sm text-ink outline-none focus:border-cinnabar lg:w-48">
-                  <option value="all">全部遗产类别</option>
-                  <option v-for="category in categories" :key="category" :value="category">{{ category }}</option>
-                </select>
-                <ChevronDown :size="16" class="pointer-events-none absolute right-4 top-4 text-ink/45" />
-              </label>
-            </div>
+            <label class="relative"><span class="sr-only">选择国家</span><select v-model="selectedCountry" class="h-12 w-full appearance-none border border-ink/20 bg-paper-light pl-4 pr-10 text-sm outline-none focus:border-cinnabar"><option value="all">全部申报国家</option><option v-for="country in countries" :key="country" :value="country">{{ country }}</option></select><ChevronDown :size="16" class="pointer-events-none absolute right-4 top-4 text-ink/45" /></label>
+            <label class="relative"><span class="sr-only">选择名录类型</span><select v-model="selectedType" class="h-12 w-full appearance-none border border-ink/20 bg-paper-light pl-4 pr-10 text-sm outline-none focus:border-cinnabar"><option value="all">全部名录、名册类型</option><option v-for="type in listTypes" :key="type" :value="type">{{ type }}</option></select><ChevronDown :size="16" class="pointer-events-none absolute right-4 top-4 text-ink/45" /></label>
+            <label class="relative"><span class="sr-only">选择年份</span><select v-model="selectedYear" class="h-12 w-full appearance-none border border-ink/20 bg-paper-light pl-4 pr-10 text-sm outline-none focus:border-cinnabar"><option value="all">全部年份</option><option v-for="year in years" :key="year" :value="year">{{ year }} 年</option></select><ChevronDown :size="16" class="pointer-events-none absolute right-4 top-4 text-ink/45" /></label>
           </div>
-          <div class="mt-6 flex flex-wrap items-center gap-2">
-            <span class="mr-3 text-xs text-ink/45">按地区浏览</span>
-            <button v-for="region in worldRegions" :key="region.value" class="px-4 py-2 text-xs transition-colors" :class="selectedRegion === region.value ? 'bg-pine text-paper' : 'border border-ink/15 text-ink/60 hover:border-pine hover:text-pine'" @click="setRegion(region.value)">{{ region.name }}</button>
-            <button v-if="hasFilters" class="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-xs text-cinnabar hover:text-cinnabar-dark" @click="resetFilters"><RotateCcw :size="13" />清空筛选</button>
+          <div class="mt-5 flex items-center justify-between gap-4 text-xs text-ink/45">
+            <p>数据来源：中国非物质文化遗产网公开名录接口</p>
+            <button v-if="hasFilters" class="inline-flex items-center gap-1.5 text-cinnabar hover:text-cinnabar-dark" @click="resetFilters"><RotateCcw :size="13" />清空筛选</button>
           </div>
+        </div>
+
+        <div class="mt-6 flex items-start gap-3 border border-gold/45 bg-gold/10 px-5 py-4 text-xs leading-6 text-ink/60">
+          <Info :size="17" class="mt-1 shrink-0 text-cinnabar" />
+          <p>官网统计为 <strong>{{ metadata.counts.worldOfficial }} 项、涉及 {{ metadata.counts.worldCountriesOfficial }} 个国家</strong>；本次公开列表接口实际返回 {{ metadata.counts.worldImported }} 条可查询记录。本站如实区分统计数与接口条目数，未将接口数据宣称为完整全球名录。</p>
         </div>
 
         <div class="mb-8 mt-10 flex items-end justify-between gap-4">
-          <div>
-            <p class="text-xs text-ink/45">世界非遗精选名录</p>
-            <p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ filteredItems.length }}</span> 项文化遗产</p>
-          </div>
-          <label class="relative hidden sm:block">
-            <span class="sr-only">项目排序</span>
-            <select v-model="sortMode" class="appearance-none border-b border-ink/20 bg-transparent py-2 pl-2 pr-8 text-xs text-ink/55 outline-none focus:border-cinnabar">
-              <option value="default">默认排序</option>
-              <option value="year-desc">入选年份：由近及远</option>
-              <option value="year-asc">入选年份：由远及近</option>
-              <option value="title">按项目名称排序</option>
-            </select>
-            <ChevronDown :size="14" class="pointer-events-none absolute right-1 top-2.5 text-ink/40" />
-          </label>
+          <div><p class="text-xs text-ink/45">UNESCO 名录、名册</p><p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ filteredItems.length }}</span> 条记录</p></div>
+          <label class="relative hidden sm:block"><span class="sr-only">项目排序</span><select v-model="sortMode" class="appearance-none border-b border-ink/20 bg-transparent py-2 pl-2 pr-8 text-xs text-ink/55 outline-none focus:border-cinnabar"><option value="default">默认排序</option><option value="year-desc">年份：由近及远</option><option value="year-asc">年份：由远及近</option><option value="title">按项目名称排序</option></select><ChevronDown :size="14" class="pointer-events-none absolute right-1 top-2.5 text-ink/40" /></label>
         </div>
 
         <div v-if="visibleItems.length" class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          <HeritageCard v-for="item in visibleItems" :key="item.id" :item="item" @open="emit('open-detail', { ...item, scope: 'world', location: item.country })" />
+          <HeritageCard v-for="item in visibleItems" :key="item.id" :item="item" @open="emit('open-detail', { ...item, location: item.country })" />
         </div>
-        <div v-else class="border-y border-ink/15 py-20 text-center">
-          <SearchX :size="38" :stroke-width="1.3" class="mx-auto text-cinnabar" />
-          <h2 class="mt-5 font-serif text-2xl font-semibold">没有找到符合条件的项目</h2>
-          <p class="mt-3 text-sm text-ink/50">可以减少筛选条件，或尝试其他关键词。</p>
-          <button class="mt-6 inline-flex items-center gap-2 bg-pine px-5 py-3 text-sm text-paper" @click="resetFilters"><RotateCcw :size="15" />查看全部项目</button>
-        </div>
-
-        <div v-if="visibleCount < filteredItems.length" class="mt-14 text-center">
-          <button class="inline-flex h-12 items-center gap-3 border border-pine px-7 text-sm text-pine transition-colors hover:bg-pine hover:text-paper" @click="visibleCount += 6">加载更多项目 <ArrowDown :size="16" /></button>
-          <p class="mt-3 text-xs text-ink/40">已显示 {{ visibleItems.length }} / {{ filteredItems.length }} 项</p>
-        </div>
+        <div v-else class="border-y border-ink/15 py-20 text-center"><SearchX :size="38" :stroke-width="1.3" class="mx-auto text-cinnabar" /><h2 class="mt-5 font-serif text-2xl font-semibold">没有找到符合条件的项目</h2><p class="mt-3 text-sm text-ink/50">可以减少筛选条件，或尝试其他关键词。</p><button class="mt-6 inline-flex items-center gap-2 bg-pine px-5 py-3 text-sm text-paper" @click="resetFilters"><RotateCcw :size="15" />查看全部记录</button></div>
+        <div v-if="visibleCount < filteredItems.length" class="mt-14 text-center"><button class="inline-flex h-12 items-center gap-3 border border-pine px-7 text-sm text-pine transition-colors hover:bg-pine hover:text-paper" @click="visibleCount += 9">加载更多项目 <ArrowDown :size="16" /></button><p class="mt-3 text-xs text-ink/40">已显示 {{ visibleItems.length }} / {{ filteredItems.length }} 条</p></div>
       </div>
     </section>
   </div>

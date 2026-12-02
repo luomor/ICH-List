@@ -2,7 +2,7 @@
 import { ArrowRight, BookOpen, Users, RefreshCw, HeartHandshake, ArrowUpRight } from 'lucide-vue-next'
 
 const lists = [
-  { title: '人类非物质文化遗产代表作名录', en: 'Representative List', text: '旨在提升公众对非遗及其重要性的认识，展现文化多样性与人类创造力。本站“世界非遗”主要呈现此名录项目。' },
+  { title: '人类非物质文化遗产代表作名录', en: 'Representative List', text: '旨在提升公众对非遗及其重要性的认识，展现文化多样性与人类创造力。本站“世界非遗”同时提供代表作名录、急需保护名录和优秀保护实践名册查询。' },
   { title: '急需保护的非物质文化遗产名录', en: 'Urgent Safeguarding List', text: '收录存续面临威胁、需要采取紧急保护措施的项目。列入此名录并不代表艺术价值较低。' },
   { title: '优秀保护实践名册', en: 'Good Safeguarding Practices', text: '分享能够有效体现《保护非物质文化遗产公约》原则的计划、项目与活动。' },
 ]
@@ -60,7 +60,7 @@ const principles = [
           <div class="space-y-8">
             <div class="border-t border-ink/15 pt-6">
               <h3 class="font-serif text-xl font-semibold">中国非物质文化遗产代表性项目名录</h3>
-              <p class="mt-3 text-sm leading-8 text-ink/60">由中国建立国家级、省级、市级、县级名录体系。国家级代表性项目体现中华民族优秀传统文化，具有重大历史、文学、艺术、科学价值。本站“中国非遗”以国家级项目为精选范围，按项目所在或主要申报省区市展示。</p>
+              <p class="mt-3 text-sm leading-8 text-ink/60">由中国建立国家级、省级、市级、县级名录体系。国家级代表性项目体现中华民族优秀传统文化，具有重大历史、文学、艺术、科学价值。本站“国家级名录”以国家级项目子项为记录范围，按申报地区或单位所在省区市展示。</p>
             </div>
             <div class="border-t border-ink/15 pt-6">
               <h3 class="font-serif text-xl font-semibold">UNESCO 人类非物质文化遗产代表作名录</h3>
@@ -90,7 +90,7 @@ const principles = [
     <section class="bg-cinnabar text-paper">
       <div class="mx-auto flex max-w-site flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
         <div><h2 class="font-serif text-2xl font-semibold sm:text-3xl">从一项遗产开始，走近一种生活</h2><p class="mt-3 text-sm text-paper/70">按国家探索世界，或按省市寻访中国。</p></div>
-        <div class="flex flex-wrap gap-3"><RouterLink to="/world" class="inline-flex items-center gap-3 bg-paper px-5 py-3 text-sm text-cinnabar-dark">探索世界非遗 <ArrowRight :size="16" /></RouterLink><RouterLink to="/china" class="inline-flex items-center gap-3 border border-paper/50 px-5 py-3 text-sm">寻访中国非遗 <ArrowRight :size="16" /></RouterLink></div>
+        <div class="flex flex-wrap gap-3"><RouterLink to="/world" class="inline-flex items-center gap-3 bg-paper px-5 py-3 text-sm text-cinnabar-dark">探索世界非遗 <ArrowRight :size="16" /></RouterLink><RouterLink to="/national" class="inline-flex items-center gap-3 border border-paper/50 px-5 py-3 text-sm">查询国家级名录 <ArrowRight :size="16" /></RouterLink></div>
       </div>
     </section>
 

@@ -13,74 +13,89 @@ async function loadAllImages(page) {
   await page.waitForFunction(() => [...document.images].every((image) => image.complete), undefined, { timeout: 15_000 })
 }
 
-test('首页与世界非遗筛选、搜索和详情交互', async ({ page }) => {
+test('首页、世界非遗国家筛选和全局名录索引搜索', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
-  await expect(page.locator('section').first().locator('img')).toBeVisible()
   await loadAllImages(page)
   await page.screenshot({ path: 'artifacts/home-desktop.png', fullPage: true, animations: 'disabled' })
 
   await page.getByRole('link', { name: '世界非遗', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: '世界非遗', exact: true })).toBeVisible()
-  await expect(page.locator('article').filter({ has: page.getByRole('button', { name: /查看.*详情/ }) })).toHaveCount(9)
-
-  await page.getByLabel('选择国家').selectOption('中国')
+  await expect(page.locator('article')).toHaveCount(9)
+  await page.getByLabel('选择国家').selectOption({ label: '中华人民共和国' })
+  await expect(page.locator('article')).toHaveCount(9)
+  await expect(page.locator('p').filter({ hasText: /^找到/ })).toContainText('45')
   await expect(page.getByRole('button', { name: '查看昆曲详情' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '查看中国传统制茶技艺及其相关习俗详情' })).toBeVisible()
-  await expect(page.locator('article')).toHaveCount(2)
-  await expect.poll(() => page.locator('article img').evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true)
   await page.screenshot({ path: 'artifacts/world-filtered.png', fullPage: false, animations: 'disabled' })
 
   await page.getByRole('button', { name: '查看昆曲详情' }).click()
   await expect(page.getByRole('dialog', { name: '昆曲项目详情' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '如何活态传承' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '查看官方项目详情' })).toHaveAttribute('href', 'https://www.ihchina.cn/directory_details/11713')
   await page.getByRole('button', { name: '关闭详情' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await page.getByRole('button', { name: '清空筛选' }).click()
   await page.getByRole('searchbox', { name: '搜索世界非遗' }).fill('没有这一项遗产')
   await expect(page.getByRole('heading', { name: '没有找到符合条件的项目' })).toBeVisible()
-  await page.getByRole('button', { name: '查看全部项目' }).click()
+  await page.getByRole('button', { name: '查看全部记录' }).click()
   await expect(page.locator('article')).toHaveCount(9)
 
   await page.getByRole('button', { name: '搜索非遗项目' }).click()
-  await page.getByRole('textbox', { name: '搜索关键词' }).fill('弗拉门戈')
-  await expect(page.getByRole('button', { name: /西班牙.*弗拉门戈/ })).toBeVisible()
+  await page.getByRole('textbox', { name: '搜索关键词' }).fill('苗族古歌')
+  await expect(page.getByRole('dialog').getByText('苗族古歌', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('国家级名录', { exact: true }).first()).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
-test('中国非遗省市查询、重置和加载更多', async ({ page }) => {
+test('中国 UNESCO 项目按类型和关键词查询', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-
-  await page.goto('/china?province=江苏省')
-  await expect(page.getByRole('heading', { name: '中国非遗', exact: true })).toBeVisible()
-  await expect(page.getByLabel('选择省市')).toHaveValue('江苏省')
-  await expect(page.locator('article')).toHaveCount(1)
-  await expect(page.getByRole('button', { name: '查看昆曲详情' })).toBeVisible()
-
-  await page.getByRole('button', { name: '清空筛选' }).click()
+  await page.goto('/china')
+  await expect(page.locator('h1')).toContainText('中国列入 UNESCO')
   await expect(page.locator('article')).toHaveCount(9)
-  await page.getByRole('button', { name: '加载更多项目' }).click()
-  await expect(page.locator('article')).toHaveCount(15)
 
-  await page.getByRole('searchbox', { name: '搜索中国非遗' }).fill('粤剧')
+  await page.getByRole('searchbox', { name: '搜索中国 UNESCO 项目' }).fill('粤剧')
   await expect(page.locator('article')).toHaveCount(1)
-  await expect(page.getByRole('button', { name: '查看粤剧详情' })).toBeVisible()
+  await page.getByRole('button', { name: '查看粤剧详情' }).click()
+  await expect(page.getByRole('dialog', { name: '粤剧项目详情' })).toBeVisible()
+  await page.getByRole('button', { name: '关闭详情' }).click()
   await page.getByRole('button', { name: '清空筛选' }).click()
-  await page.getByRole('button', { name: '西南', exact: true }).click()
-  await expect(page.getByRole('button', { name: '查看傣族泼水节详情' })).toBeVisible()
-  await expect.poll(() => page.locator('article img').evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true)
-  await page.screenshot({ path: 'artifacts/china-filtered.png', fullPage: false, animations: 'disabled' })
+
+  await page.getByLabel('选择名录类型').selectOption({ label: '优秀保护实践名册' })
+  await expect(page.locator('article')).toHaveCount(2)
+  await expect(page.getByText('“赫哲族伊玛堪”保护计划', { exact: true })).toBeVisible()
+  await page.screenshot({ path: 'artifacts/china-unesco-filtered.png', fullPage: false, animations: 'disabled' })
   expect(errors).toEqual([])
 })
 
-test('移动端导航和响应式布局', async ({ page }) => {
+test('国家级 3610 条名录按省市筛选、加载和查看详情', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/national?province=江苏省')
+  await expect(page.getByLabel('选择省市')).toHaveValue('江苏省')
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
+  expect(await page.getByTestId('national-row').evaluateAll((rows) => rows.every((row) => row.textContent.includes('江苏省')))).toBeTruthy()
+
+  await page.getByRole('button', { name: '清空筛选' }).click()
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
+  await page.getByRole('button', { name: '加载更多记录' }).click()
+  await expect(page.getByTestId('national-row')).toHaveCount(40)
+
+  await page.getByRole('searchbox', { name: '搜索国家级非遗' }).fill('苗族古歌')
+  await expect(page.getByTestId('national-row')).toHaveCount(4)
+  await page.getByTestId('national-row').first().click()
+  await expect(page.getByRole('dialog')).toContainText('名录信息')
+  await expect(page.getByRole('dialog')).toContainText('保护单位')
+  await expect(page.getByRole('link', { name: '查看官方项目详情' })).toHaveAttribute('href', /project_details\/\d+\.html/)
+  await page.getByRole('button', { name: '关闭详情' }).click()
+  await page.screenshot({ path: 'artifacts/national-filtered.png', fullPage: false, animations: 'disabled' })
+  expect(errors).toEqual([])
+})
+
+test('移动端导航、国家级省市查询和响应式布局', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
@@ -88,10 +103,9 @@ test('移动端导航和响应式布局', async ({ page }) => {
   await loadAllImages(page)
   await page.screenshot({ path: 'artifacts/home-mobile.png', fullPage: true, animations: 'disabled' })
   await page.getByRole('button', { name: '打开菜单' }).click()
-  await expect(page.getByRole('navigation', { name: '移动端导航' })).toBeVisible()
-  await page.getByRole('navigation', { name: '移动端导航' }).getByRole('link', { name: '中国非遗' }).click()
-  await expect(page.getByRole('heading', { name: '中国非遗', exact: true })).toBeVisible()
+  await page.getByRole('navigation', { name: '移动端导航' }).getByRole('link', { name: '国家级名录' }).click()
+  await expect(page.getByRole('heading', { name: /国家级非物质文化遗产/ })).toBeVisible()
   await page.getByLabel('选择省市').selectOption('北京市')
-  await expect(page.locator('article')).toHaveCount(1)
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 })

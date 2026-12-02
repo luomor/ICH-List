@@ -9,7 +9,8 @@ const menuOpen = ref(false)
 const navItems = [
   { to: '/', label: '首页' },
   { to: '/world', label: '世界非遗' },
-  { to: '/china', label: '中国非遗' },
+  { to: '/china', label: '中国入选 UNESCO' },
+  { to: '/national', label: '国家级名录' },
   { to: '/about', label: '关于名录' },
 ]
 
@@ -27,7 +28,7 @@ watch(() => route.path, () => { menuOpen.value = false })
         </span>
       </RouterLink>
 
-      <nav class="hidden items-center gap-9 lg:flex" aria-label="主导航">
+      <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="主导航">
         <RouterLink
           v-for="item in navItems"
           :key="item.to"

@@ -4,7 +4,8 @@ import HomeView from '../views/HomeView.vue'
 const routes = [
   { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
   { path: '/world', name: 'world', component: () => import('../views/WorldView.vue'), meta: { title: '世界非遗' } },
-  { path: '/china', name: 'china', component: () => import('../views/ChinaView.vue'), meta: { title: '中国非遗' } },
+  { path: '/china', name: 'china', component: () => import('../views/ChinaView.vue'), meta: { title: '中国入选 UNESCO' } },
+  { path: '/national', name: 'national', component: () => import('../views/NationalView.vue'), meta: { title: '国家级代表性项目名录' } },
   { path: '/about', name: 'about', component: () => import('../views/AboutView.vue'), meta: { title: '关于名录' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

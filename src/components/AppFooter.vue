@@ -18,7 +18,8 @@ const year = new Date().getFullYear()
           <h2 class="mb-5 font-serif text-base font-medium">探索名录</h2>
           <div class="flex flex-col items-start gap-3 text-sm text-paper/55">
             <RouterLink class="transition-colors hover:text-paper" to="/world">世界非遗</RouterLink>
-            <RouterLink class="transition-colors hover:text-paper" to="/china">中国非遗</RouterLink>
+            <RouterLink class="transition-colors hover:text-paper" to="/china">中国入选 UNESCO</RouterLink>
+            <RouterLink class="transition-colors hover:text-paper" to="/national">国家级代表性项目名录</RouterLink>
             <RouterLink class="transition-colors hover:text-paper" to="/about">什么是非遗</RouterLink>
           </div>
         </div>
@@ -36,7 +37,7 @@ const year = new Date().getFullYear()
       </div>
       <div class="flex flex-col gap-3 pt-7 text-xs leading-6 text-paper/40 md:flex-row md:items-center md:justify-between">
         <p>© {{ year }} 拾遗 · 人类非物质文化遗产</p>
-        <p class="max-w-2xl md:text-right">本站为非遗名录演示项目，收录内容为精选示例，图片含主题示意图；项目信息以官方发布为准。</p>
+        <p class="max-w-2xl md:text-right">数据来源：中国非物质文化遗产网公开页面及接口。官网统计与接口实际条目数分别标注，最新信息以官方发布为准。</p>
       </div>
     </div>
   </footer>

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowRight, ArrowUpRight, MessagesSquare, Drama, UsersRound, Hammer, Sprout } from 'lucide-vue-next'
 import HeritageCard from '../components/HeritageCard.vue'
 import { worldHeritage, chinaHeritage } from '../data/heritage'
+import metadata from '../data/official/metadata.json'
 
 const emit = defineEmits(['open-detail'])
 const featuredWorld = computed(() => ['flamenco', 'batik', 'kabuki'].map((id) => worldHeritage.find((item) => item.id === id)))
@@ -38,7 +39,7 @@ const domains = [
               <RouterLink to="/world" class="group inline-flex h-12 items-center gap-7 bg-cinnabar px-6 text-sm font-medium text-white transition-colors hover:bg-cinnabar-dark">
                 探索世界非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" />
               </RouterLink>
-              <RouterLink to="/china" class="inline-flex h-12 items-center border border-paper/30 px-6 text-sm text-paper transition-colors hover:border-paper/70 hover:bg-white/5">寻访中国非遗</RouterLink>
+              <RouterLink to="/national" class="inline-flex h-12 items-center border border-paper/30 px-6 text-sm text-paper transition-colors hover:border-paper/70 hover:bg-white/5">寻访中国非遗</RouterLink>
             </div>
             <div class="mt-9 flex items-center gap-4 text-xs text-paper/40">
               <span class="h-px w-8 bg-paper/25"></span>
@@ -68,23 +69,23 @@ const domains = [
 
         <div class="grid grid-cols-2 border-t border-white/15 py-7 md:grid-cols-4 lg:py-8">
           <div class="border-r border-white/15 px-2 first:pl-0 sm:px-7 lg:px-9">
-            <p class="font-serif text-3xl font-medium sm:text-4xl">788 <span class="text-sm text-paper/45">项</span></p>
+            <p class="font-serif text-3xl font-medium sm:text-4xl">{{ metadata.counts.worldOfficial }} <span class="text-sm text-paper/45">项</span></p>
             <p class="mt-2 text-xs text-paper/45">人类非遗名录项目</p>
           </div>
           <div class="px-4 sm:px-7 md:border-r md:border-white/15 lg:px-9">
-            <p class="font-serif text-3xl font-medium sm:text-4xl">150 <span class="text-sm text-paper/45">个</span></p>
+            <p class="font-serif text-3xl font-medium sm:text-4xl">{{ metadata.counts.worldCountriesOfficial }} <span class="text-sm text-paper/45">个</span></p>
             <p class="mt-2 text-xs text-paper/45">项目涉及国家</p>
           </div>
           <div class="mt-7 border-r border-white/15 px-2 sm:px-7 md:mt-0 lg:px-9">
-            <p class="font-serif text-3xl font-medium sm:text-4xl">44 <span class="text-sm text-paper/45">项</span></p>
+            <p class="font-serif text-3xl font-medium sm:text-4xl">{{ metadata.counts.chinaUnesco }} <span class="text-sm text-paper/45">项</span></p>
             <p class="mt-2 text-xs text-paper/45">中国入选 UNESCO</p>
           </div>
           <div class="mt-7 px-4 sm:px-7 md:mt-0 lg:px-9">
-            <p class="font-serif text-3xl font-medium sm:text-4xl">1557 <span class="text-sm text-paper/45">项</span></p>
+            <p class="font-serif text-3xl font-medium sm:text-4xl">{{ metadata.counts.nationalProjects }} <span class="text-sm text-paper/45">项</span></p>
             <p class="mt-2 text-xs text-paper/45">国家级代表项目</p>
           </div>
         </div>
-        <p class="pb-5 text-right text-[10px] text-paper/30">名录统计截至 2024 年 12 月</p>
+        <p class="pb-5 text-right text-[10px] text-paper/30">{{ metadata.sourceSnapshot }} · 数据来源：中国非物质文化遗产网</p>
       </div>
     </section>
 
@@ -130,7 +131,7 @@ const domains = [
             <p class="mb-5 text-xs tracking-[0.08em] text-gold">中国非遗 · 按省市寻访</p>
             <h2 class="font-serif text-4xl font-semibold leading-[1.5] sm:text-5xl">一方水土<br />养一方技艺</h2>
             <p class="mt-6 max-w-md text-sm leading-8 text-paper/60">从江南的一根丝线，到西北的一声花儿；从岭南的粤韵，到草原的长调。走进具体的地方，才能读懂技艺为何如此。</p>
-            <RouterLink to="/china" class="group mt-8 inline-flex items-center gap-4 border-b border-gold/60 pb-2 text-sm text-paper transition-colors hover:border-gold hover:text-gold">按省市探索中国非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" /></RouterLink>
+            <RouterLink to="/national" class="group mt-8 inline-flex items-center gap-4 border-b border-gold/60 pb-2 text-sm text-paper transition-colors hover:border-gold hover:text-gold">按省市探索中国非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" /></RouterLink>
           </div>
           <div class="grid grid-cols-[1.15fr_.85fr] gap-4 sm:gap-6">
             <button class="group relative mt-10 aspect-[4/5] overflow-hidden text-left" @click="emit('open-detail', { ...tea, scope: 'world', location: '中国' })">
@@ -146,8 +147,8 @@ const domains = [
           </div>
         </div>
         <div class="mt-16 flex flex-wrap gap-x-2 gap-y-3 border-t border-white/15 pt-7">
-          <RouterLink v-for="province in popularProvinces" :key="province" :to="`/china?province=${province}`" class="border border-white/15 px-4 py-2 text-xs text-paper/60 transition-colors hover:border-gold/70 hover:text-paper">{{ province.replace('省', '').replace('市', '') }}</RouterLink>
-          <RouterLink to="/china" class="ml-auto inline-flex items-center gap-2 px-2 py-2 text-xs text-gold">全部省区市 <ArrowRight :size="14" /></RouterLink>
+          <RouterLink v-for="province in popularProvinces" :key="province" :to="`/national?province=${province}`" class="border border-white/15 px-4 py-2 text-xs text-paper/60 transition-colors hover:border-gold/70 hover:text-paper">{{ province.replace('省', '').replace('市', '') }}</RouterLink>
+          <RouterLink to="/national" class="ml-auto inline-flex items-center gap-2 px-2 py-2 text-xs text-gold">全部省区市 <ArrowRight :size="14" /></RouterLink>
         </div>
       </div>
     </section>

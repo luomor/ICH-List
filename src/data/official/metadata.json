@@ -1,0 +1,19 @@
+{
+  "source": "https://www.ihchina.cn",
+  "sourceName": "中国非物质文化遗产网·中国非物质文化遗产数字博物馆",
+  "syncedAt": "2026-12-02T17:45:03.774Z",
+  "sourceSnapshot": "官网页面标注截至2025年12月",
+  "counts": {
+    "worldOfficial": 849,
+    "worldCountriesOfficial": 157,
+    "worldImported": 636,
+    "chinaUnesco": 45,
+    "nationalRecords": 3610,
+    "nationalProjects": 1557
+  },
+  "notes": [
+    "官网页面统计全球849项、涉及157个国家；其公开列表接口本次实际返回的数据条数以worldImported为准。",
+    "国家级名录区分代表性项目与按申报地区或单位拆分的项目子项，页面筛选以项目子项为记录单位。",
+    "中国UNESCO项目数量以公开接口实际返回为准；未根据二手资料补写项目。"
+  ]
+}
