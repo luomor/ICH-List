@@ -1,10 +1,11 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const BASE = 'https://www.ihchina.cn'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = path.join(ROOT, 'src/data/official')
+const SUPPLEMENTS = path.join(ROOT, 'src/data/supplements/unesco.json')
 
 const provinceMap = {
   11: ['北京市', '华北'], 12: ['天津市', '华北'], 13: ['河北省', '华北'], 14: ['山西省', '华北'], 15: ['内蒙古自治区', '华北'],
@@ -144,17 +145,29 @@ function toSearchItem(item) {
   }
 }
 
+function mergeSupplements(items, supplements) {
+  const merged = [...items]
+  for (const supplement of supplements) {
+    if (!merged.some((item) => item.title === supplement.title)) merged.push(supplement)
+  }
+  return merged
+}
+
 async function main() {
   await mkdir(OUTPUT, { recursive: true })
 
-  const [countryList, worldResponse, chinaResponse] = await Promise.all([
+  const [countryList, worldResponse, chinaResponse, supplements] = await Promise.all([
     fetchJson('/get/country.html'),
     fetchJson('/get/directory/list.html', postParams({ page: 1, limit: 1000, way: 0, year: 0, country: 0, type: 0, keyword: '' })),
     fetchJson('/get/directory/list.html', postParams({ page: 1, limit: 100, way: 0, year: 0, country: 990289, type: 0, keyword: '' })),
+    readFile(SUPPLEMENTS, 'utf8').then(JSON.parse),
   ])
   const countries = Object.fromEntries(countryList.map((item) => [item.id, plainText(item.name)]))
-  const world = worldResponse.list.map((item) => normalizeWorld(item, countries))
-  const china = chinaResponse.list.map((item) => normalizeChina(normalizeWorld(item, countries)))
+  const world = mergeSupplements(worldResponse.list.map((item) => normalizeWorld(item, countries)), supplements)
+  const china = mergeSupplements(
+    chinaResponse.list.map((item) => normalizeChina(normalizeWorld(item, countries))),
+    supplements.map(normalizeChina),
+  )
   console.log(`UNESCO: ${world.length}/${worldResponse.total}; China UNESCO: ${china.length}/${chinaResponse.total}`)
 
   const nationalResponse = await fetchJson(`/getProject.html?${new URLSearchParams({
@@ -171,10 +184,13 @@ async function main() {
     source: BASE,
     sourceName: '中国非物质文化遗产网·中国非物质文化遗产数字博物馆',
     syncedAt: new Date().toISOString(),
-    sourceSnapshot: '官网页面标注截至2025年12月',
+    sourceSnapshot: '名录页统计截至2025年12月；中餐依据2026年12月1日官方公告补录',
     counts: {
       worldOfficial: 849,
       worldCountriesOfficial: 157,
+      worldApiRecords: worldResponse.total,
+      chinaApiRecords: chinaResponse.total,
+      officialAnnouncementSupplements: world.length - worldResponse.list.length,
       worldImported: world.length,
       chinaUnesco: china.length,
       nationalRecords: national.length,
@@ -183,7 +199,8 @@ async function main() {
     notes: [
       '官网页面统计全球849项、涉及157个国家；其公开列表接口本次实际返回的数据条数以worldImported为准。',
       '国家级名录区分代表性项目与按申报地区或单位拆分的项目子项，页面筛选以项目子项为记录单位。',
-      '中国UNESCO项目数量以公开接口实际返回为准；未根据二手资料补写项目。',
+      '中餐依据中国非物质文化遗产网2026年12月1日公告补录；名录接口收录后会按正式项目名称自动去重。',
+      '中国UNESCO项目数量由名录接口与已核验官方公告合并计算，未根据二手资料补写项目。',
     ],
   }
 

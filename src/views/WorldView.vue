@@ -90,7 +90,7 @@ watch(() => route.query.country, (country) => { selectedCountry.value = resolveC
 
         <div class="mt-6 flex items-start gap-3 border border-gold/45 bg-gold/10 px-5 py-4 text-xs leading-6 text-ink/60">
           <Info :size="17" class="mt-1 shrink-0 text-cinnabar" />
-          <p>官网统计为 <strong>{{ metadata.counts.worldOfficial }} 项、涉及 {{ metadata.counts.worldCountriesOfficial }} 个国家</strong>；本次公开列表接口实际返回 {{ metadata.counts.worldImported }} 条可查询记录。本站如实区分统计数与接口条目数，未将接口数据宣称为完整全球名录。</p>
+          <p>官网页面统计为 <strong>{{ metadata.counts.worldOfficial }} 项、涉及 {{ metadata.counts.worldCountriesOfficial }} 个国家</strong>（截至 2025 年 12 月）；公开列表接口返回 {{ metadata.counts.worldApiRecords }} 条，另依据 2026 年官方公告补录中餐项目，当前共 {{ metadata.counts.worldImported }} 条可查询记录。本站如实区分统计数、接口条目与公告补录。</p>
         </div>
 
         <div class="mb-8 mt-10 flex items-end justify-between gap-4">

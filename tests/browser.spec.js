@@ -27,7 +27,7 @@ test('首页、世界非遗国家筛选和全局名录索引搜索', async ({ pa
   await expect(page.locator('article')).toHaveCount(9)
   await page.getByLabel('选择国家').selectOption({ label: '中华人民共和国' })
   await expect(page.locator('article')).toHaveCount(9)
-  await expect(page.locator('p').filter({ hasText: /^找到/ })).toContainText('45')
+  await expect(page.locator('p').filter({ hasText: /^找到/ })).toContainText('46')
   await expect(page.getByRole('button', { name: '查看昆曲详情' })).toBeVisible()
   await page.screenshot({ path: 'artifacts/world-filtered.png', fullPage: false, animations: 'disabled' })
 
@@ -61,6 +61,14 @@ test('中国 UNESCO 项目按类型和关键词查询', async ({ page }) => {
   await expect(page.locator('article')).toHaveCount(1)
   await page.getByRole('button', { name: '查看粤剧详情' }).click()
   await expect(page.getByRole('dialog', { name: '粤剧项目详情' })).toBeVisible()
+  await page.getByRole('button', { name: '关闭详情' }).click()
+  await page.getByRole('button', { name: '清空筛选' }).click()
+  await page.getByRole('searchbox', { name: '搜索中国 UNESCO 项目' }).fill('中餐')
+  await expect(page.locator('article')).toHaveCount(1)
+  await expect(page.getByText('中餐——中国人关于食物烹饪及享用的知识和实践', { exact: true })).toBeVisible()
+  await page.locator('article button').click()
+  await expect(page.getByRole('dialog')).toContainText('2026 年')
+  await expect(page.getByRole('link', { name: '查看官方项目详情' })).toHaveAttribute('href', 'https://www.ihchina.cn/news_details/31733.html')
   await page.getByRole('button', { name: '关闭详情' }).click()
   await page.getByRole('button', { name: '清空筛选' }).click()
 
