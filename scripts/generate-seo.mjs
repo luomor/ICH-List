@@ -4,8 +4,8 @@ import metadata from '../src/data/official/metadata.json' with { type: 'json' }
 
 const output = path.resolve('dist')
 const configuredUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || process.env.URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
-const siteUrl = new URL(configuredUrl || 'http://localhost:5173').href.replace(/\/$/, '')
-if (!configuredUrl) console.warn('SITE_URL is not set; SEO files will use http://localhost:5173')
+const siteUrl = new URL(configuredUrl || 'https://ich.luomor.com').href.replace(/\/$/, '')
+if (!configuredUrl) console.log('SITE_URL is not set; using the configured production domain https://ich.luomor.com')
 const lastmod = metadata.syncedAt.slice(0, 10)
 const routes = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },

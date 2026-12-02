@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 
 const port = 4187
 const previewOrigin = `http://127.0.0.1:${port}`
-const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'http://localhost:5173').replace(/\/$/, '')
+const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ich.luomor.com').replace(/\/$/, '')
 const routes = ['/', '/world', '/china', '/national', '/about']
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   stdio: ['ignore', 'pipe', 'pipe'],

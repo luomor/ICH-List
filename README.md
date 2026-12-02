@@ -2,6 +2,8 @@
 
 以 Vue 3、Vite 和 Tailwind CSS 构建的响应式非遗名录网站。数据来自中国非物质文化遗产网·中国非物质文化遗产数字博物馆的公开页面和接口。
 
+线上地址：[https://ich.luomor.com](https://ich.luomor.com)
+
 ## 三类名录
 
 | 页面 | 路由 | 查询能力 | 当前数据 |
@@ -59,16 +61,22 @@ npm run test:e2e    # 使用本机 Google Chrome 运行浏览器测试
 普通构建会生成 sitemap 和 robots：
 
 ```bash
-SITE_URL=https://你的域名 VITE_SITE_URL=https://你的域名 npm run build
+npm run build
 ```
 
-需要将正文直接写入静态 HTML、兼顾不执行 JavaScript 的爬虫时：
+生产域名已在 `.env.production` 中配置为 `https://ich.luomor.com`，直接运行即可生成正式域名的 SEO 文件：
 
 ```bash
-SITE_URL=https://你的域名 VITE_SITE_URL=https://你的域名 npm run build:seo
+npm run build:seo
 ```
 
-预渲染输出位于 `dist/`。工具使用本机 Chrome；没有 Chrome 的环境可先运行 `npx playwright install chromium`。本地未设置 `SITE_URL` 时使用 `http://localhost:5173`，正式部署前必须替换为真实公开域名。
+如需部署到其他域名，可在构建时覆盖：
+
+```bash
+SITE_URL=https://其他域名 VITE_SITE_URL=https://其他域名 npm run build:seo
+```
+
+预渲染输出位于 `dist/`。工具使用本机 Chrome；没有 Chrome 的环境可先运行 `npx playwright install chromium`。部署后可提交 `https://ich.luomor.com/sitemap.xml`。
 
 ## 同步官方数据
 
