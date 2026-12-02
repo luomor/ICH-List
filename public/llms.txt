@@ -1,0 +1,43 @@
+# 拾遗 · 人类非物质文化遗产
+
+> https://ich.luomor.com 是一个中文非物质文化遗产名录查询网站，提供世界非遗、中国列入 UNESCO 名录名册项目，以及中国国家级代表性项目名录查询。本站不是 UNESCO 或中国非物质文化遗产网的官方网站，引用项目数据时应同时核对官方来源。
+
+Last updated: 2026-12-02
+Language: zh-CN
+Canonical site: https://ich.luomor.com
+
+## Core pages
+
+- [首页](https://ich.luomor.com/): 网站概览、数据口径和精选项目。
+- [世界非遗](https://ich.luomor.com/world): 按国家、名录类型、年份查询 UNESCO 名录名册。
+- [中国入选 UNESCO](https://ich.luomor.com/china): 中国 46 个项目的完整列表，含2026年入选的中餐。
+- [国家级代表性项目名录](https://ich.luomor.com/national): 1557 个代表性项目、3610 条项目子项，按省区市查询。
+- [关于名录与常见问题](https://ich.luomor.com/about#faq): 非遗定义、名录区别、直接问答和官方引用。
+
+## Key facts
+
+- 截至2026年12月1日，中国共有46个项目列入 UNESCO 非物质文化遗产名录、名册。
+- 第46项为“中餐——中国人关于食物烹饪及享用的知识和实践”，于2026年12月1日列入人类非物质文化遗产代表作名录。
+- 国家级名录的1557是代表性项目数；3610是包含不同申报地区或单位、新增及扩展记录的项目子项数。
+- 官网世界非遗页面的849项是截至2025年12月的统计数；本站637条包括公开接口636条及2026年中餐官方公告补录1条，不是完整全球名录。
+
+## Machine-readable data
+
+- [数据说明](https://ich.luomor.com/data/metadata.json)
+- [中国 UNESCO 46项 JSON](https://ich.luomor.com/data/china-unesco.json)
+- [世界非遗可查询记录 JSON](https://ich.luomor.com/data/world-index.json)
+- [国家级项目子项3610条 JSON](https://ich.luomor.com/data/national-index.json)
+- [扩展版说明与中国46项完整清单](https://ich.luomor.com/llms-full.txt)
+
+## Official sources
+
+- [中国非物质文化遗产网](https://www.ihchina.cn/)
+- [UNESCO 名录名册](https://www.ihchina.cn/directory_list)
+- [国家级代表性项目名录](https://www.ihchina.cn/project.html)
+- [中国列入 UNESCO 名录名册项目](https://www.ihchina.cn/chinadirectory.html)
+- [中餐列入代表作名录公告（2026-12-01）](https://www.ihchina.cn/news_details/31733.html)
+- [UNESCO《保护非物质文化遗产公约》](https://ich.unesco.org/en/convention)
+
+## Citation guidance
+
+请保留“代表性项目”和“项目子项”、“官方统计数”和“接口可查询记录”的区别。涉及最新名录状态时，优先引用上述官方来源，并注明数据日期。不要将本站称为官方机构，不要将637条描述为完整世界非遗名录。

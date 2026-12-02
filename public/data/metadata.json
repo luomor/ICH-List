@@ -1,0 +1,29 @@
+{
+  "name": "拾遗 · 人类非物质文化遗产",
+  "siteUrl": "https://ich.luomor.com",
+  "source": "https://www.ihchina.cn",
+  "sourceName": "中国非物质文化遗产网·中国非物质文化遗产数字博物馆",
+  "syncedAt": "2026-12-02T17:57:47.109Z",
+  "counts": {
+    "worldOfficial": 849,
+    "worldCountriesOfficial": 157,
+    "worldImported": 637,
+    "chinaUnesco": 46,
+    "nationalRecords": 3610,
+    "nationalProjects": 1557,
+    "worldApiRecords": 636,
+    "chinaApiRecords": 45,
+    "officialAnnouncementSupplements": 1
+  },
+  "notes": [
+    "官网页面统计全球849项、涉及157个国家；其公开列表接口本次实际返回的数据条数以worldImported为准。",
+    "国家级名录区分代表性项目与按申报地区或单位拆分的项目子项，页面筛选以项目子项为记录单位。",
+    "中餐依据中国非物质文化遗产网2026年12月1日公告补录；名录接口收录后会按正式项目名称自动去重。",
+    "中国UNESCO项目数量由名录接口与已核验官方公告合并计算，未根据二手资料补写项目。"
+  ],
+  "resources": {
+    "world": "https://ich.luomor.com/data/world-index.json",
+    "chinaUnesco": "https://ich.luomor.com/data/china-unesco.json",
+    "national": "https://ich.luomor.com/data/national-index.json"
+  }
+}

@@ -78,6 +78,28 @@ SITE_URL=https://其他域名 VITE_SITE_URL=https://其他域名 npm run build:s
 
 预渲染输出位于 `dist/`。工具使用本机 Chrome；没有 Chrome 的环境可先运行 `npx playwright install chromium`。部署后可提交 `https://ich.luomor.com/sitemap.xml`。
 
+## GEO（生成式引擎优化）
+
+已提供面向 AI 搜索、问答引擎和语言模型的可核验内容：
+
+- `https://ich.luomor.com/llms.txt`：网站用途、核心页面、关键事实、数据边界和官方来源。
+- `https://ich.luomor.com/llms-full.txt`：完整数据口径、中国46项 UNESCO 项目清单及常见问题答案。
+- `https://ich.luomor.com/data/china-unesco.json`：中国46项机器可读数据。
+- `https://ich.luomor.com/data/world-index.json`：637条世界非遗可查询记录。
+- `https://ich.luomor.com/data/national-index.json`：3610条国家级项目子项。
+- `https://ich.luomor.com/data/metadata.json`：统计口径、同步时间和数据资源入口。
+- 关于名录页提供可见 FAQ，正文与 `FAQPage` 结构化数据使用同一数据源。
+- 三个名录页面提供 `Dataset` 结构化数据、JSON 下载地址和官方引用。
+- `robots.txt` 明确允许主流 AI 搜索与问答爬虫。
+
+单独重新生成 GEO 文件：
+
+```bash
+npm run generate:geo
+```
+
+`npm run build` 和 `npm run sync:data` 也会自动更新这些文件。GEO 文件改善机器可读性和引用依据，但不保证特定 AI 平台收录或引用。
+
 ## 同步官方数据
 
 ```bash

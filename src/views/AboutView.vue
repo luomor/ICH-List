@@ -1,5 +1,7 @@
 <script setup>
 import { ArrowRight, BookOpen, Users, RefreshCw, HeartHandshake, ArrowUpRight } from 'lucide-vue-next'
+import { heritageFaqs } from '../data/faqs'
+import metadata from '../data/official/metadata.json'
 
 const lists = [
   { title: '人类非物质文化遗产代表作名录', en: 'Representative List', text: '旨在提升公众对非遗及其重要性的认识，展现文化多样性与人类创造力。本站“世界非遗”同时提供代表作名录、急需保护名录和优秀保护实践名册查询。' },
@@ -83,6 +85,27 @@ const principles = [
             <h3 class="mt-5 font-serif text-xl font-semibold">{{ principle.title }}</h3>
             <p class="mt-3 text-sm leading-7 text-ink/55">{{ principle.text }}</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-paper-light py-20 lg:py-28" id="faq">
+      <div class="mx-auto max-w-site px-5 sm:px-8 lg:px-12">
+        <div class="grid gap-10 lg:grid-cols-[.65fr_1.35fr] lg:gap-20">
+          <div>
+            <p class="text-xs text-cinnabar">直接回答常见疑问</p>
+            <h2 class="mt-4 font-serif text-3xl font-semibold leading-relaxed">非遗名录<br />常见问题</h2>
+            <p class="mt-5 max-w-sm text-sm leading-7 text-ink/50">答案与结构化数据同步维护，并附可核验的官方来源。数据同步时间：{{ new Date(metadata.syncedAt).toLocaleDateString('zh-CN') }}。</p>
+          </div>
+          <div class="border-t border-ink/20">
+            <details v-for="(faq, index) in heritageFaqs" :key="faq.question" :open="index === 0" class="group border-b border-ink/15 py-6">
+              <summary class="cursor-pointer list-none pr-8 font-serif text-lg font-semibold leading-8 text-ink marker:hidden hover:text-cinnabar">{{ faq.question }}</summary>
+              <div class="pt-4 text-sm leading-8 text-ink/65">
+                <p>{{ faq.answer }}</p>
+                <a :href="faq.source" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1.5 border-b border-cinnabar/40 text-xs text-cinnabar hover:border-cinnabar">{{ faq.sourceLabel }} <ArrowUpRight :size="13" /></a>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
     </section>

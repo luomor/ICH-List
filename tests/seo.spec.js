@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test, goTo, structuredData } from './test-base'
 
 const routes = [
   ['/', '拾遗｜世界非遗、中国非遗与国家级代表性项目名录', '46个项目'],
@@ -10,7 +11,7 @@ const routes = [
 
 test('五个核心路由拥有独立 SEO 标题、描述和 canonical', async ({ page }) => {
   for (const [path, title, description] of routes) {
-    await page.goto(path)
+    await goTo(page,path)
     await expect(page).toHaveTitle(title)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(description))
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `http://127.0.0.1:5173${path}`)
@@ -20,18 +21,18 @@ test('五个核心路由拥有独立 SEO 标题、描述和 canonical', async ({
 })
 
 test('筛选参数不产生重复 canonical，路由切换不累积 meta 标签', async ({ page }) => {
-  await page.goto('/national?province=江苏省')
+  await goTo(page,'/national?province=江苏省')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'http://127.0.0.1:5173/national')
-  await page.goto('/china')
-  await page.goto('/world')
+  await goTo(page,'/china')
+  await goTo(page,'/world')
   await expect(page.locator('meta[name="description"]')).toHaveCount(1)
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
   await expect(page.locator('#seo-jsonld')).toHaveCount(1)
 })
 
 test('结构化数据包含网站、集合页、面包屑和数据更新时间', async ({ page }) => {
-  await page.goto('/china')
-  const data = JSON.parse(await page.locator('#seo-jsonld').textContent())
+  await goTo(page,'/china')
+  const data = await structuredData(page)
   expect(data['@context']).toBe('https://schema.org')
   expect(data['@graph'].some((item) => item['@type'] === 'WebSite')).toBeTruthy()
   const collection = data['@graph'].find((item) => item['@type'] === 'CollectionPage')

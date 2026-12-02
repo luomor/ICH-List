@@ -27,7 +27,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${urls}
 </urlset>
 `
-const robots = `User-agent: *\nAllow: /\nDisallow: /artifacts/\nDisallow: /test-results/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+const robots = `# AI search and answer engines\nUser-agent: GPTBot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: Google-Extended\nUser-agent: Applebot-Extended\nUser-agent: Bytespider\nUser-agent: meta-externalagent\nAllow: /\n\nUser-agent: *\nAllow: /\nDisallow: /artifacts/\nDisallow: /test-results/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
 
 await mkdir(output, { recursive: true })
 await Promise.all([

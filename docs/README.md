@@ -7,4 +7,5 @@
 中餐最近才申遗成功，中国有46个非遗项目
 优化seo
 网站地址：https://ich.luomor.com
+优化geo
 ```

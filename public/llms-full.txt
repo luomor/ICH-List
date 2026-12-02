@@ -1,0 +1,120 @@
+# 拾遗：完整背景、数据口径与中国 UNESCO 项目清单
+
+> 本文件供需要较完整上下文的语言模型和检索系统使用。规范入口为 https://ich.luomor.com/llms.txt，网站数据同步日期为 2026-12-02。
+
+## 网站用途
+
+拾遗提供三类数据：UNESCO 非物质文化遗产名录名册、中国列入 UNESCO 名录名册项目、国家级非物质文化遗产代表性项目名录。支持中文搜索、国家查询、省区市查询、类别和年份筛选。
+
+## 数据边界
+
+1. 中国 UNESCO 项目共46项，其中名录接口返回45项，2026年12月1日官方公告补录中餐1项。
+2. 世界非遗官网统计849项、涉及157个国家（截至2025年12月）。公开列表接口返回636条；本站加中餐公告补录后共637条可查询记录，不能表述为完整全球名录。
+3. 国家级名录包含1557个代表性项目和3610条项目子项。省市筛选以项目子项为单位。
+4. 国家级项目类别包括：民间文学、传统音乐、传统舞蹈、传统戏剧、曲艺、传统体育、游艺与杂技、传统美术、传统技艺、传统医药、民俗。
+5. 每条机器可读记录保留官方 sourceUrl，便于核查。
+
+## 中国列入 UNESCO 名录名册的46个项目
+
+- [中餐——中国人关于食物烹饪及享用的知识和实践](https://www.ihchina.cn/news_details/31733.html) — 2026年；人类非物质文化遗产代表作名录
+- [“赫哲族伊玛堪”保护计划](https://www.ihchina.cn/directory_details/31534) — 2025年；优秀保护实践名册
+- [赫哲族伊玛堪](https://www.ihchina.cn/directory_details/11896) — 2025年；人类非物质文化遗产代表作名录
+- [春节——中国人庆祝传统新年的社会实践](https://www.ihchina.cn/directory_details/29431) — 2024年；人类非物质文化遗产代表作名录
+- [黎族传统纺染织绣技艺](https://www.ihchina.cn/directory_details/11768) — 2024年；人类非物质文化遗产代表作名录
+- [羌年](https://www.ihchina.cn/directory_details/11763) — 2024年；人类非物质文化遗产代表作名录
+- [中国木拱桥传统营造技艺](https://www.ihchina.cn/directory_details/11767) — 2024年；人类非物质文化遗产代表作名录
+- [中国传统制茶技艺及其相关习俗](https://www.ihchina.cn/directory_details/26238) — 2022年；人类非物质文化遗产代表作名录
+- [送王船——有关人与海洋可持续联系的仪式及相关实践](https://www.ihchina.cn/directory_details/22038) — 2020年；人类非物质文化遗产代表作名录
+- [太极拳](https://www.ihchina.cn/directory_details/22037) — 2020年；人类非物质文化遗产代表作名录
+- [藏医药浴法——中国藏族有关生命健康和疾病防治的知识与实践](https://www.ihchina.cn/directory_details/12160) — 2018年；人类非物质文化遗产代表作名录
+- [二十四节气——中国人通过观察太阳周年运动而形成的时间知识体系及其实践](https://www.ihchina.cn/directory_details/12084) — 2016年；人类非物质文化遗产代表作名录
+- [中国珠算——运用算盘进行数学计算的知识与实践](https://www.ihchina.cn/directory_details/11966) — 2013年；人类非物质文化遗产代表作名录
+- [福建木偶戏后继人才培养计划](https://www.ihchina.cn/directory_details/11956) — 2012年；优秀保护实践名册
+- [中国皮影戏](https://www.ihchina.cn/directory_details/11905) — 2011年；人类非物质文化遗产代表作名录
+- [京剧](https://www.ihchina.cn/directory_details/11878) — 2010年；人类非物质文化遗产代表作名录
+- [麦西热甫](https://www.ihchina.cn/directory_details/11845) — 2010年；急需保护的非物质文化遗产名录
+- [中国活字印刷术](https://www.ihchina.cn/directory_details/11848) — 2010年；急需保护的非物质文化遗产名录
+- [中国水密隔舱福船制造技艺](https://www.ihchina.cn/directory_details/11847) — 2010年；急需保护的非物质文化遗产名录
+- [中医针灸](https://www.ihchina.cn/directory_details/11850) — 2010年；人类非物质文化遗产代表作名录
+- [藏戏](https://www.ihchina.cn/directory_details/11832) — 2009年；人类非物质文化遗产代表作名录
+- [侗族大歌](https://www.ihchina.cn/directory_details/11796) — 2009年；人类非物质文化遗产代表作名录
+- [端午节](https://www.ihchina.cn/directory_details/11790) — 2009年；人类非物质文化遗产代表作名录
+- [格萨（斯）尔](https://www.ihchina.cn/directory_details/11795) — 2009年；人类非物质文化遗产代表作名录
+- [呼麦](https://www.ihchina.cn/directory_details/11812) — 2009年；人类非物质文化遗产代表作名录
+- [花儿](https://www.ihchina.cn/directory_details/11799) — 2009年；人类非物质文化遗产代表作名录
+- [龙泉青瓷传统烧制技艺](https://www.ihchina.cn/directory_details/11834) — 2009年；人类非物质文化遗产代表作名录
+- [妈祖信俗](https://www.ihchina.cn/directory_details/11811) — 2009年；人类非物质文化遗产代表作名录
+- [玛纳斯](https://www.ihchina.cn/directory_details/11809) — 2009年；人类非物质文化遗产代表作名录
+- [南京云锦织造技艺](https://www.ihchina.cn/directory_details/11786) — 2009年；人类非物质文化遗产代表作名录
+- [南音](https://www.ihchina.cn/directory_details/11814) — 2009年；人类非物质文化遗产代表作名录
+- [热贡艺术](https://www.ihchina.cn/directory_details/11824) — 2009年；人类非物质文化遗产代表作名录
+- [西安鼓乐](https://www.ihchina.cn/directory_details/11839) — 2009年；人类非物质文化遗产代表作名录
+- [宣纸传统制作技艺](https://www.ihchina.cn/directory_details/11835) — 2009年；人类非物质文化遗产代表作名录
+- [粤剧](https://www.ihchina.cn/directory_details/11841) — 2009年；人类非物质文化遗产代表作名录
+- [中国蚕桑丝织技艺](https://www.ihchina.cn/directory_details/11828) — 2009年；人类非物质文化遗产代表作名录
+- [中国朝鲜族农乐舞](https://www.ihchina.cn/directory_details/11791) — 2009年；人类非物质文化遗产代表作名录
+- [中国传统木结构建筑营造技艺](https://www.ihchina.cn/directory_details/11785) — 2009年；人类非物质文化遗产代表作名录
+- [中国雕版印刷技艺](https://www.ihchina.cn/directory_details/11782) — 2009年；人类非物质文化遗产代表作名录
+- [中国剪纸](https://www.ihchina.cn/directory_details/11784) — 2009年；人类非物质文化遗产代表作名录
+- [中国书法](https://www.ihchina.cn/directory_details/11783) — 2009年；人类非物质文化遗产代表作名录
+- [中国篆刻](https://www.ihchina.cn/directory_details/11774) — 2009年；人类非物质文化遗产代表作名录
+- [古琴艺术](https://www.ihchina.cn/directory_details/11704) — 2008年；人类非物质文化遗产代表作名录
+- [昆曲](https://www.ihchina.cn/directory_details/11713) — 2008年；人类非物质文化遗产代表作名录
+- [蒙古族长调民歌](https://www.ihchina.cn/directory_details/11753) — 2008年；人类非物质文化遗产代表作名录
+- [新疆维吾尔木卡姆艺术](https://www.ihchina.cn/directory_details/11754) — 2008年；人类非物质文化遗产代表作名录
+
+## 常见问题与可直接引用的答案
+
+### 中国有多少个项目列入联合国教科文组织非遗名录、名册？
+
+截至2026年12月1日，中国共有46个项目列入联合国教科文组织非物质文化遗产名录、名册。第46项是“中餐——中国人关于食物烹饪及享用的知识和实践”。
+
+来源：https://www.ihchina.cn/news_details/31733.html
+
+### 中餐什么时候申遗成功，正式项目名称是什么？
+
+2026年12月1日，“中餐——中国人关于食物烹饪及享用的知识和实践”在联合国教科文组织保护非物质文化遗产政府间委员会第21届常会上通过评审，列入人类非物质文化遗产代表作名录。
+
+来源：https://www.ihchina.cn/news_details/31733.html
+
+### 为什么国家级非遗同时有1557个代表性项目和3610条项目子项？
+
+1557是按代表性项目序号统计的项目数；3610包含同一项目在不同申报地区或单位的新增、扩展记录。按省区市查询时，本站以项目子项为计数单位，因此两个数字不能混用。
+
+来源：https://www.ihchina.cn/project.html
+
+### 中国国家级非遗与中国入选UNESCO非遗是同一套名录吗？
+
+不是。国家级非遗由中国建立名录体系；UNESCO名录、名册依据2003年《保护非物质文化遗产公约》建立，由缔约国申报并经政府间委员会审议。中国国家级非遗不必然入选UNESCO名录。
+
+来源：https://www.ihchina.cn/chinadirectory.html
+
+### 为什么世界非遗页面同时出现849项和637条记录？
+
+849项是中国非物质文化遗产网名录页标注的截至2025年12月官方统计数；637条包括该站公开列表接口返回的636条记录，以及依据2026年官方公告补录的中餐项目。本站区分统计数、接口条目和公告补录，不将637条宣称为完整全球名录。
+
+来源：https://www.ihchina.cn/directory_list
+
+### 非物质文化遗产只包括传统手工艺吗？
+
+不是。非物质文化遗产还包括口头传统和表现形式、表演艺术、社会实践、仪式和节庆活动、有关自然界和宇宙的知识与实践，以及传统手工艺。
+
+来源：https://ich.unesco.org/en/convention
+
+## 机器可读资源
+
+- 中国46项：https://ich.luomor.com/data/china-unesco.json
+- 世界可查询记录：https://ich.luomor.com/data/world-index.json
+- 国家级3610条项目子项：https://ich.luomor.com/data/national-index.json
+- 数量和来源说明：https://ich.luomor.com/data/metadata.json
+
+## 官方来源
+
+- 中国非物质文化遗产网：https://www.ihchina.cn/
+- 国家级名录：https://www.ihchina.cn/project.html
+- UNESCO 名录名册：https://www.ihchina.cn/directory_list
+- 中国 UNESCO 项目：https://www.ihchina.cn/chinadirectory.html
+- 中餐2026年公告：https://www.ihchina.cn/news_details/31733.html
+- UNESCO 公约：https://ich.unesco.org/en/convention
+
+引用时应保留数据日期和统计口径。最新状态以官方来源为准。

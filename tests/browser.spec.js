@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test, goTo } from './test-base'
 
 async function loadAllImages(page) {
   await page.evaluate(async () => {
@@ -17,7 +18,7 @@ test('首页、世界非遗国家筛选和全局名录索引搜索', async ({ pa
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await page.goto('/')
+  await goTo(page,'/')
   await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
   await loadAllImages(page)
   await page.screenshot({ path: 'artifacts/home-desktop.png', fullPage: true, animations: 'disabled' })
@@ -53,7 +54,7 @@ test('首页、世界非遗国家筛选和全局名录索引搜索', async ({ pa
 test('中国 UNESCO 项目按类型和关键词查询', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/china')
+  await goTo(page,'/china')
   await expect(page.locator('h1')).toContainText('中国列入 UNESCO')
   await expect(page.locator('article')).toHaveCount(9)
 
@@ -82,7 +83,7 @@ test('中国 UNESCO 项目按类型和关键词查询', async ({ page }) => {
 test('国家级 3610 条名录按省市筛选、加载和查看详情', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/national?province=江苏省')
+  await goTo(page,'/national?province=江苏省')
   await expect(page.getByLabel('选择省市')).toHaveValue('江苏省')
   await expect(page.getByTestId('national-row')).toHaveCount(20)
   expect(await page.getByTestId('national-row').evaluateAll((rows) => rows.every((row) => row.textContent.includes('江苏省')))).toBeTruthy()
@@ -105,7 +106,7 @@ test('国家级 3610 条名录按省市筛选、加载和查看详情', async ({
 
 test('移动端导航、国家级省市查询和响应式布局', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await goTo(page,'/')
   await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
   await loadAllImages(page)

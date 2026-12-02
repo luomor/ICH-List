@@ -1,7 +1,28 @@
 import metadata from '../data/official/metadata.json'
+import { heritageFaqs } from '../data/faqs'
 
 const SITE_NAME = '拾遗 · 人类非物质文化遗产'
 const DEFAULT_IMAGE = '/images/og-cover.png'
+const DATASETS = {
+  '/world': {
+    name: '联合国教科文组织非物质文化遗产名录、名册可查询数据',
+    dataPath: '/data/world-index.json',
+    temporalCoverage: '2008/2026',
+    sources: ['https://www.ihchina.cn/directory_list', 'https://www.ihchina.cn/news_details/31733.html'],
+  },
+  '/china': {
+    name: '中国列入UNESCO非物质文化遗产名录、名册项目数据（46项）',
+    dataPath: '/data/china-unesco.json',
+    temporalCoverage: '2008/2026',
+    sources: ['https://www.ihchina.cn/chinadirectory.html', 'https://www.ihchina.cn/news_details/31733.html'],
+  },
+  '/national': {
+    name: '国家级非物质文化遗产代表性项目名录项目子项数据',
+    dataPath: '/data/national-index.json',
+    temporalCoverage: '2006/2021',
+    sources: ['https://www.ihchina.cn/project.html'],
+  },
+}
 
 function siteOrigin() {
   return (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
@@ -58,6 +79,41 @@ function updateStructuredData(route, title, description, url) {
         { '@type': 'ListItem', position: 1, name: '首页', item: `${origin}/` },
         { '@type': 'ListItem', position: 2, name: route.meta.title, item: url },
       ],
+    })
+  }
+
+  const dataset = DATASETS[route.path]
+  if (dataset) {
+    graph[1].mainEntity = { '@id': `${url}#dataset` }
+    graph.push({
+      '@type': 'Dataset',
+      '@id': `${url}#dataset`,
+      name: dataset.name,
+      description,
+      url,
+      inLanguage: 'zh-CN',
+      dateModified: metadata.syncedAt,
+      temporalCoverage: dataset.temporalCoverage,
+      creator: { '@type': 'Organization', name: metadata.sourceName, url: metadata.source },
+      isBasedOn: dataset.sources,
+      citation: dataset.sources,
+      distribution: {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${origin}${dataset.dataPath}`,
+      },
+    })
+  }
+
+  if (route.path === '/about') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: heritageFaqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
     })
   }
 
