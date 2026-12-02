@@ -1,0 +1,13 @@
+{
+  "name": "拾遗 · 人类非物质文化遗产",
+  "short_name": "拾遗",
+  "description": "世界非遗、中国 UNESCO 项目与国家级代表性项目名录查询",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#173b33",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

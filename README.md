@@ -44,6 +44,32 @@ npm run test:e2e    # 使用本机 Google Chrome 运行浏览器测试
 
 部署使用 history 路由，服务端需将未知路径回退到 `index.html`。
 
+## SEO 与预渲染
+
+已配置：
+
+- 五个核心路由独立的标题、描述、canonical 和 Open Graph／Twitter 标签
+- WebSite、CollectionPage、BreadcrumbList JSON-LD 结构化数据
+- 筛选参数 canonical 归一，避免重复页面
+- `robots.txt`、`sitemap.xml`、`site.webmanifest`
+- 1200×630 社交分享封面 `public/images/og-cover.png`
+- 无 JavaScript 时的基础正文与导航
+- 首页、世界非遗、中国 UNESCO、国家级名录、关于名录的静态 HTML 预渲染
+
+普通构建会生成 sitemap 和 robots：
+
+```bash
+SITE_URL=https://你的域名 VITE_SITE_URL=https://你的域名 npm run build
+```
+
+需要将正文直接写入静态 HTML、兼顾不执行 JavaScript 的爬虫时：
+
+```bash
+SITE_URL=https://你的域名 VITE_SITE_URL=https://你的域名 npm run build:seo
+```
+
+预渲染输出位于 `dist/`。工具使用本机 Chrome；没有 Chrome 的环境可先运行 `npx playwright install chromium`。本地未设置 `SITE_URL` 时使用 `http://localhost:5173`，正式部署前必须替换为真实公开域名。
+
 ## 同步官方数据
 
 ```bash
