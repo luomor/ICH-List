@@ -77,6 +77,7 @@ onUnmounted(() => {
         <section v-if="isNational" class="mt-8 space-y-4 bg-paper p-6">
           <h3 class="font-serif text-xl font-semibold">名录信息</h3>
           <div class="grid gap-4 text-sm leading-7 sm:grid-cols-2">
+            <p v-if="item.cityName" class="flex items-start gap-2 sm:col-span-2"><MapPin :size="16" class="mt-1 shrink-0 text-cinnabar" /><span><span class="block text-xs text-ink/45">所属省区市／地级市</span>{{ item.provinceName }} / {{ item.cityName }}</span></p>
             <p class="flex items-start gap-2"><Hash :size="16" class="mt-1 shrink-0 text-cinnabar" /><span><span class="block text-xs text-ink/45">项目序号／编号</span>{{ item.projectSerial }} / {{ item.projectCode }}</span></p>
             <p class="flex items-start gap-2"><Building2 :size="16" class="mt-1 shrink-0 text-cinnabar" /><span><span class="block text-xs text-ink/45">保护单位</span>{{ item.protectUnit || '以官方详情为准' }}</span></p>
           </div>

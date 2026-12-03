@@ -1,11 +1,21 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { regionData } from 'element-china-area-data'
 
 const BASE = 'https://www.ihchina.cn'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = path.join(ROOT, 'src/data/official')
 const SUPPLEMENTS = path.join(ROOT, 'src/data/supplements/unesco.json')
+const cityNames = {}
+const areaToCity = {}
+for (const province of regionData) {
+  for (const city of province.children || []) {
+    const cityCode = `${city.value}00`
+    cityNames[cityCode] = city.label
+    for (const area of city.children || []) areaToCity[area.value] = cityCode
+  }
+}
 
 const provinceMap = {
   11: ['北京市', '华北'], 12: ['天津市', '华北'], 13: ['河北省', '华北'], 14: ['山西省', '华北'], 15: ['内蒙古自治区', '华北'],
@@ -112,6 +122,11 @@ function normalizeNational(item) {
   let [provinceName, region] = provinceMap[code.slice(0, 2)] || ['中直单位及其他', '其他']
   if (code === '990122') [provinceName, region] = ['新疆生产建设兵团', '西北']
   const batch = plainText(item.rx_time).replace(/\s+/g, '')
+  const rawCityCode = String(item.city || '')
+  const areaCode = String(item.area || '')
+  const cityCode = cityNames[rawCityCode] ? rawCityCode : (areaToCity[areaCode] || '')
+  const municipalities = ['北京市', '天津市', '上海市', '重庆市']
+  const cityName = municipalities.includes(provinceName) ? provinceName : (cityNames[cityCode] || (provinceName === '中直单位及其他' ? provinceName : '省直辖及其他'))
   return {
     id: `national-${item.id}`,
     sourceId: String(item.id),
@@ -125,6 +140,9 @@ function normalizeNational(item) {
     entryType: plainText(item.cate),
     province: plainText(item.province),
     provinceName,
+    cityCode,
+    cityName,
+    areaCode,
     region,
     protectUnit: plainText(item.protect_unit),
     image: '',
@@ -138,7 +156,7 @@ function toSearchItem(item) {
   return {
     id: item.id, sourceId: item.sourceId, scope: item.scope, title: item.title, english: item.english || '',
     year: item.year, country: item.country || '', category: item.category, listType: item.listType || '',
-    province: item.province || '', provinceName: item.provinceName || '', region: item.region || '',
+    province: item.province || '', provinceName: item.provinceName || '', cityCode: item.cityCode || '', cityName: item.cityName || '', region: item.region || '',
     batch: item.batch || '', entryType: item.entryType || '', projectCode: item.projectCode || '',
     projectSerial: item.projectSerial || '', protectUnit: item.protectUnit || '', image: item.image || '',
     excerpt: item.scope === 'national' ? '' : (item.excerpt || ''), description: '', sourceUrl: item.sourceUrl,

@@ -3,17 +3,17 @@
   "siteUrl": "https://ich.luomor.com",
   "source": "https://www.ihchina.cn",
   "sourceName": "中国非物质文化遗产网·中国非物质文化遗产数字博物馆",
-  "syncedAt": "2026-12-02T17:57:47.109Z",
+  "syncedAt": "2026-12-03T01:32:22.036Z",
   "counts": {
     "worldOfficial": 849,
     "worldCountriesOfficial": 157,
+    "worldApiRecords": 636,
+    "chinaApiRecords": 45,
+    "officialAnnouncementSupplements": 1,
     "worldImported": 637,
     "chinaUnesco": 46,
     "nationalRecords": 3610,
-    "nationalProjects": 1557,
-    "worldApiRecords": 636,
-    "chinaApiRecords": 45,
-    "officialAnnouncementSupplements": 1
+    "nationalProjects": 1557
   },
   "notes": [
     "官网页面统计全球849项、涉及157个国家；其公开列表接口本次实际返回的数据条数以worldImported为准。",

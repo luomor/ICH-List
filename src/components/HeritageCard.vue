@@ -22,7 +22,7 @@ function imageError(event) {
 </script>
 
 <template>
-  <article class="group min-w-0">
+  <article class="group min-w-0" :data-heritage-id="item.id">
     <button class="block w-full text-left" :aria-label="`查看${item.title}详情`" @click="emit('open', item)">
       <div class="relative aspect-[4/3] overflow-hidden bg-paper-dark">
         <img

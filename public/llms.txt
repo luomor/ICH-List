@@ -2,13 +2,13 @@
 
 > https://ich.luomor.com 是一个中文非物质文化遗产名录查询网站，提供世界非遗、中国列入 UNESCO 名录名册项目，以及中国国家级代表性项目名录查询。本站不是 UNESCO 或中国非物质文化遗产网的官方网站，引用项目数据时应同时核对官方来源。
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 Language: zh-CN
 Canonical site: https://ich.luomor.com
 
 ## Core pages
 
-- [首页](https://ich.luomor.com/): 网站概览、数据口径和精选项目。
+- [首页](https://ich.luomor.com/): 网站概览、随机世界非遗、每日世界与中国非遗和数据口径。
 - [世界非遗](https://ich.luomor.com/world): 按国家、名录类型、年份查询 UNESCO 名录名册。
 - [中国入选 UNESCO](https://ich.luomor.com/china): 中国 46 个项目的完整列表，含2026年入选的中餐。
 - [国家级代表性项目名录](https://ich.luomor.com/national): 1557 个代表性项目、3610 条项目子项，按省区市查询。

@@ -1,16 +1,68 @@
 <script setup>
-import { computed } from 'vue'
-import { ArrowRight, ArrowUpRight, MessagesSquare, Drama, UsersRound, Hammer, Sprout } from 'lucide-vue-next'
+import { onMounted, ref } from 'vue'
+import { ArrowRight, ArrowUpRight, MessagesSquare, Drama, UsersRound, Hammer, Sprout, RefreshCw, CalendarDays } from 'lucide-vue-next'
 import HeritageCard from '../components/HeritageCard.vue'
+import DailyHeritageCard from '../components/DailyHeritageCard.vue'
 import { worldHeritage, chinaHeritage } from '../data/heritage'
 import metadata from '../data/official/metadata.json'
 
 const emit = defineEmits(['open-detail'])
-const featuredWorld = computed(() => ['flamenco', 'batik', 'kabuki'].map((id) => worldHeritage.find((item) => item.id === id)))
+const editorialItems = [...worldHeritage, ...chinaHeritage]
+const selectedWorld = ref([])
+let officialWorld = []
+const dailyItems = ref([])
 const kunqu = worldHeritage.find((item) => item.id === 'kunqu')
-const tea = worldHeritage.find((item) => item.id === 'tea-china')
-const opera = chinaHeritage.find((item) => item.id === 'peking-opera')
 const popularProvinces = ['北京市', '江苏省', '浙江省', '福建省', '广东省', '四川省', '云南省', '贵州省']
+
+function present(item) {
+  const matches = editorialItems
+    .filter((candidate) => item.title === candidate.title || (candidate.title.length > 2 && item.title.includes(candidate.title)))
+    .sort((a, b) => b.title.length - a.title.length)
+  return {
+    ...item,
+    image: matches[0]?.image || item.image || '/images/heritage-placeholder.svg',
+    location: item.country,
+  }
+}
+
+function shuffle(items) {
+  const result = [...items]
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[result[index], result[randomIndex]] = [result[randomIndex], result[index]]
+  }
+  return result
+}
+
+function randomizeWorld() {
+  const previousIds = new Set(selectedWorld.value.map((item) => item.id))
+  const pool = officialWorld.filter((item) => !previousIds.has(item.id))
+  selectedWorld.value = shuffle(pool).slice(0, 3).map(present)
+}
+const now = new Date()
+const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+}).formatToParts(now).map((part) => [part.type, part.value]))
+const dayNumber = Math.floor(Date.UTC(Number(dateParts.year), Number(dateParts.month) - 1, Number(dateParts.day)) / 86_400_000)
+const dailyDate = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
+}).format(now)
+
+onMounted(async () => {
+  const [worldModule, chinaModule] = await Promise.all([
+    import('../data/official/world.json'),
+    import('../data/official/china-unesco.json'),
+  ])
+  officialWorld = worldModule.default
+  const chinaItems = chinaModule.default
+  const worldDailyPool = officialWorld.filter((item) => !item.countries.includes('中华人民共和国'))
+  randomizeWorld()
+  dailyItems.value = [
+    { scope: 'world', label: '世界非遗', item: present(worldDailyPool[dayNumber % worldDailyPool.length]), to: '/world' },
+    { scope: 'china', label: '中国非遗', item: present(chinaItems[dayNumber % chinaItems.length]), to: '/china' },
+  ]
+})
+
 const domains = [
   { icon: MessagesSquare, title: '口头传统和表现形式', text: '史诗、神话、歌谣与作为传承媒介的语言。' },
   { icon: Drama, title: '表演艺术', text: '音乐、舞蹈、戏剧、曲艺等现场艺术表达。' },
@@ -112,10 +164,14 @@ const domains = [
             <p class="mb-3 text-xs tracking-[0.08em] text-cinnabar">世界非遗 · 按国家探索</p>
             <h2 class="font-serif text-3xl font-semibold sm:text-4xl">世界辽阔，各美其美</h2>
           </div>
-          <RouterLink to="/world" class="group inline-flex items-center gap-3 self-start text-sm text-ink/65 transition-colors hover:text-cinnabar sm:self-auto">查看全部世界非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" /></RouterLink>
+          <div class="flex flex-wrap items-center gap-5 self-start sm:self-auto">
+            <button class="group inline-flex items-center gap-2 border border-ink/20 px-4 py-2 text-xs text-ink/65 transition-colors hover:border-cinnabar hover:text-cinnabar disabled:cursor-wait disabled:opacity-40" aria-label="随机换一批非遗项目" :disabled="!selectedWorld.length" @click="randomizeWorld"><RefreshCw :size="14" class="transition-transform group-hover:rotate-45" />换一批</button>
+            <RouterLink to="/world" class="group inline-flex items-center gap-3 text-sm text-ink/65 transition-colors hover:text-cinnabar">查看全部世界非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" /></RouterLink>
+          </div>
         </div>
-        <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          <HeritageCard v-for="(item, index) in featuredWorld" :key="item.id" :item="item" :eager="index === 0" @open="emit('open-detail', { ...item, scope: 'world', location: item.country })" />
+        <div id="random-world" class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          <p v-if="!selectedWorld.length" class="col-span-full py-12 text-center text-sm text-ink/45">正在随机选取非遗项目…</p>
+          <HeritageCard v-for="(item, index) in selectedWorld" :key="item.id" :item="item" :eager="index === 0" @open="emit('open-detail', item)" />
         </div>
         <div class="mt-12 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-7">
           <span class="mr-3 text-xs text-ink/45">循着地域继续探索</span>
@@ -124,28 +180,20 @@ const domains = [
       </div>
     </section>
 
-    <section class="pine-texture overflow-hidden text-paper">
+    <section id="daily-heritage" class="pine-texture overflow-hidden text-paper">
       <div class="mx-auto max-w-site px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div class="grid items-center gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+        <div class="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p class="mb-5 text-xs tracking-[0.08em] text-gold">中国非遗 · 按省市寻访</p>
-            <h2 class="font-serif text-4xl font-semibold leading-[1.5] sm:text-5xl">一方水土<br />养一方技艺</h2>
-            <p class="mt-6 max-w-md text-sm leading-8 text-paper/60">从江南的一根丝线，到西北的一声花儿；从岭南的粤韵，到草原的长调。走进具体的地方，才能读懂技艺为何如此。</p>
-            <RouterLink to="/national" class="group mt-8 inline-flex items-center gap-4 border-b border-gold/60 pb-2 text-sm text-paper transition-colors hover:border-gold hover:text-gold">按省市探索中国非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" /></RouterLink>
+            <p class="mb-4 text-xs tracking-[0.08em] text-gold">每日非遗 · 每天认识两个项目</p>
+            <h2 class="font-serif text-3xl font-semibold sm:text-4xl">今天，遇见两种文化</h2>
+            <p class="mt-4 max-w-xl text-sm leading-7 text-paper/55">世界与中国，每天各有一项非遗值得被看见。</p>
           </div>
-          <div class="grid grid-cols-[1.15fr_.85fr] gap-4 sm:gap-6">
-            <button class="group relative mt-10 aspect-[4/5] overflow-hidden text-left" @click="emit('open-detail', { ...tea, scope: 'world', location: '中国' })">
-              <img :src="tea.image" alt="中国传统制茶技艺主题图片" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div class="absolute inset-0 bg-gradient-to-t from-pine-deep/90 via-transparent to-transparent"></div>
-              <span class="absolute bottom-6 left-5 right-4"><span class="text-xs text-paper/60">一杯茶里的中国</span><span class="mt-2 block font-serif text-xl font-semibold leading-relaxed sm:text-2xl">中国传统制茶技艺<br class="sm:hidden" />及其相关习俗</span></span>
-            </button>
-            <button class="group relative aspect-[4/5] overflow-hidden text-left" @click="emit('open-detail', { ...opera, scope: 'china', location: opera.province })">
-              <img :src="opera.image" alt="京剧主题图片" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div class="absolute inset-0 bg-gradient-to-t from-pine-deep/90 via-transparent to-transparent"></div>
-              <span class="absolute bottom-6 left-5 right-4"><span class="text-xs text-paper/60">生旦净丑 · 唱念做打</span><span class="mt-2 block font-serif text-2xl font-semibold">京剧</span></span>
-            </button>
-          </div>
+          <div class="flex items-center gap-3 text-xs text-gold"><CalendarDays :size="16" /><time>{{ dailyDate }}</time></div>
         </div>
+        <div v-if="dailyItems.length" class="grid gap-6 lg:grid-cols-2">
+          <DailyHeritageCard v-for="daily in dailyItems" :key="daily.scope" :item="daily.item" :label="daily.label" :scope="daily.scope" :to="daily.to" @open="emit('open-detail', $event)" />
+        </div>
+        <div v-else class="py-16 text-center text-sm text-paper/50">正在挑选今日非遗…</div>
         <div class="mt-16 flex flex-wrap gap-x-2 gap-y-3 border-t border-white/15 pt-7">
           <RouterLink v-for="province in popularProvinces" :key="province" :to="`/national?province=${province}`" class="border border-white/15 px-4 py-2 text-xs text-paper/60 transition-colors hover:border-gold/70 hover:text-paper">{{ province.replace('省', '').replace('市', '') }}</RouterLink>
           <RouterLink to="/national" class="ml-auto inline-flex items-center gap-2 px-2 py-2 text-xs text-gold">全部省区市 <ArrowRight :size="14" /></RouterLink>

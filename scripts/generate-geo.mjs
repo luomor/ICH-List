@@ -23,7 +23,7 @@ const chinaIndex = china.map((item) => ({
 const nationalIndex = national.map((item) => ({
   id: item.id, title: item.title, projectSerial: item.projectSerial, projectCode: item.projectCode,
   category: item.category, batch: item.batch, entryType: item.entryType,
-  province: item.province, provinceName: item.provinceName, region: item.region,
+  province: item.province, provinceName: item.provinceName, cityCode: item.cityCode, cityName: item.cityName, areaCode: item.areaCode, region: item.region,
   protectUnit: item.protectUnit, sourceUrl: item.sourceUrl,
 }))
 
@@ -37,7 +37,7 @@ Canonical site: ${siteUrl}
 
 ## Core pages
 
-- [首页](${siteUrl}/): 网站概览、数据口径和精选项目。
+- [首页](${siteUrl}/): 网站概览、随机世界非遗、每日世界与中国非遗和数据口径。
 - [世界非遗](${siteUrl}/world): 按国家、名录类型、年份查询 UNESCO 名录名册。
 - [中国入选 UNESCO](${siteUrl}/china): 中国 ${metadata.counts.chinaUnesco} 个项目的完整列表，含2026年入选的中餐。
 - [国家级代表性项目名录](${siteUrl}/national): ${metadata.counts.nationalProjects} 个代表性项目、${metadata.counts.nationalRecords} 条项目子项，按省区市查询。

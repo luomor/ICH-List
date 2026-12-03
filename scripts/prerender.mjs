@@ -40,6 +40,11 @@ try {
   for (const route of routes) {
     await page.goto(`${previewOrigin}${route}`, { waitUntil: 'domcontentloaded' })
     await page.locator('h1').first().waitFor({ state: 'visible' })
+    if (route === '/') {
+      await page.locator('#random-world article').first().waitFor({ state: 'visible' })
+      await page.locator('[data-daily-scope="world"]').waitFor({ state: 'visible' })
+      await page.locator('[data-daily-scope="china"]').waitFor({ state: 'visible' })
+    }
     await page.evaluate(() => document.fonts.ready)
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-prerendered', 'true')

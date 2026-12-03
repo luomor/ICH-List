@@ -87,6 +87,16 @@ test('国家级 3610 条名录按省市筛选、加载和查看详情', async ({
   await expect(page.getByLabel('选择省市')).toHaveValue('江苏省')
   await expect(page.getByTestId('national-row')).toHaveCount(20)
   expect(await page.getByTestId('national-row').evaluateAll((rows) => rows.every((row) => row.textContent.includes('江苏省')))).toBeTruthy()
+  await expect(page.getByLabel('选择地级市')).toBeEnabled()
+  await page.getByLabel('选择地级市').selectOption('苏州市')
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
+  expect(await page.getByTestId('national-row').evaluateAll((rows) => rows.every((row) => row.dataset.city === '苏州市'))).toBeTruthy()
+  await page.getByLabel('选择省市').selectOption('浙江省')
+  await expect(page.getByLabel('选择地级市')).toHaveValue('全部地级市')
+
+  await goTo(page,'/national?province=江苏省&city=苏州市')
+  await expect(page.getByLabel('选择地级市')).toHaveValue('苏州市')
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
 
   await page.getByRole('button', { name: '清空筛选' }).click()
   await expect(page.getByTestId('national-row')).toHaveCount(20)

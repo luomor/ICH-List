@@ -13,7 +13,7 @@ const matches = computed(() => {
   const keyword = query.value.trim().toLowerCase()
   if (!keyword) return allHeritage.value.filter((item) => item.scope === 'china').slice(0, 6)
   return allHeritage.value.filter((item) => [
-    item.title, item.english, item.location, item.category, item.provinceName, item.protectUnit, item.excerpt,
+    item.title, item.english, item.location, item.category, item.provinceName, item.cityName, item.protectUnit, item.excerpt,
   ].join(' ').toLowerCase().includes(keyword))
 })
 const results = computed(() => matches.value.slice(0, 8))
