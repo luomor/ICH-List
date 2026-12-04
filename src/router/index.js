@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import WorldView from '../views/WorldView.vue'
+import ChinaView from '../views/ChinaView.vue'
+import NationalView from '../views/NationalView.vue'
+import AboutView from '../views/AboutView.vue'
 import { applySeo } from '../seo'
 
 const routes = [
@@ -12,7 +16,7 @@ const routes = [
     },
   },
   {
-    path: '/world', name: 'world', component: () => import('../views/WorldView.vue'),
+    path: '/world', name: 'world', component: WorldView,
     meta: {
       title: '世界非遗',
       seoTitle: '世界非遗名录｜按国家查询 UNESCO 非物质文化遗产',
@@ -20,7 +24,7 @@ const routes = [
     },
   },
   {
-    path: '/china', name: 'china', component: () => import('../views/ChinaView.vue'),
+    path: '/china', name: 'china', component: ChinaView,
     meta: {
       title: '中国入选 UNESCO',
       seoTitle: '中国列入 UNESCO 非遗名录名册项目｜46个项目完整查询',
@@ -28,7 +32,7 @@ const routes = [
     },
   },
   {
-    path: '/national', name: 'national', component: () => import('../views/NationalView.vue'),
+    path: '/national', name: 'national', component: NationalView,
     meta: {
       title: '国家级代表性项目名录',
       seoTitle: '国家级非物质文化遗产代表性项目名录｜按省市查询',
@@ -36,7 +40,7 @@ const routes = [
     },
   },
   {
-    path: '/about', name: 'about', component: () => import('../views/AboutView.vue'),
+    path: '/about', name: 'about', component: AboutView,
     meta: {
       title: '关于名录',
       seoTitle: '什么是非物质文化遗产｜UNESCO与中国国家级名录说明',

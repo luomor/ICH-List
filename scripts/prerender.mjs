@@ -45,6 +45,15 @@ try {
       await page.locator('[data-daily-scope="world"]').waitFor({ state: 'visible' })
       await page.locator('[data-daily-scope="china"]').waitFor({ state: 'visible' })
     }
+    if (route === '/world' || route === '/china') {
+      await page.locator('article').first().waitFor({ state: 'visible' })
+    }
+    if (route === '/national') {
+      await page.locator('[data-testid="national-row"]').first().waitFor({ state: 'visible' })
+    }
+    if (route === '/about') {
+      await page.locator('#faq').waitFor({ state: 'visible' })
+    }
     await page.evaluate(() => document.fonts.ready)
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-prerendered', 'true')

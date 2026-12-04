@@ -2,11 +2,12 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Search, ChevronDown, RotateCcw, SearchX, ArrowDown, ArrowUpRight, Info } from 'lucide-vue-next'
-import nationalHeritage from '../data/official/national.json'
 import metadata from '../data/official/metadata.json'
+import { useAsyncList } from '../composables/useAsyncList'
 
 const emit = defineEmits(['open-detail'])
 const route = useRoute()
+const { items: nationalHeritage, isLoading, loadError, reload } = useAsyncList(async () => (await import('../data/official/national.json')).default)
 const query = ref('')
 const selectedRegion = ref('全部区域')
 const selectedProvince = ref(route.query.province || '全部省区市')
@@ -17,19 +18,21 @@ const sortMode = ref('default')
 const visibleCount = ref(20)
 const regions = ['全部区域', '华北', '东北', '华东', '华中', '华南', '西南', '西北', '其他']
 const provinceOrder = ['北京市', '天津市', '河北省', '山西省', '内蒙古自治区', '辽宁省', '吉林省', '黑龙江省', '上海市', '江苏省', '浙江省', '安徽省', '福建省', '江西省', '山东省', '河南省', '湖北省', '湖南省', '广东省', '广西壮族自治区', '海南省', '重庆市', '四川省', '贵州省', '云南省', '西藏自治区', '陕西省', '甘肃省', '青海省', '宁夏回族自治区', '新疆维吾尔自治区', '新疆生产建设兵团', '香港', '澳门', '中直单位及其他']
-const availableProvinces = new Set(nationalHeritage.map((item) => item.provinceName))
-const provinces = provinceOrder.filter((name) => availableProvinces.has(name))
-const categories = [...new Set(nationalHeritage.map((item) => item.category))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-CN'))
-const batches = [...new Set(nationalHeritage.map((item) => item.batch))].filter(Boolean).sort()
+const provinces = computed(() => {
+  const available = new Set(nationalHeritage.value.map((item) => item.provinceName))
+  return provinceOrder.filter((name) => available.has(name))
+})
+const categories = computed(() => [...new Set(nationalHeritage.value.map((item) => item.category))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-CN')))
+const batches = computed(() => [...new Set(nationalHeritage.value.map((item) => item.batch))].filter(Boolean).sort())
 const cities = computed(() => {
   if (selectedProvince.value === '全部省区市') return []
-  return [...new Set(nationalHeritage.filter((item) => item.provinceName === selectedProvince.value).map((item) => item.cityName))]
+  return [...new Set(nationalHeritage.value.filter((item) => item.provinceName === selectedProvince.value).map((item) => item.cityName))]
     .filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-CN'))
 })
 
 const filteredItems = computed(() => {
   const keyword = query.value.trim().toLowerCase()
-  const result = nationalHeritage.filter((item) => {
+  const result = nationalHeritage.value.filter((item) => {
     const matchesKeyword = !keyword || [item.title, item.projectCode, item.projectSerial, item.province, item.cityName, item.protectUnit, item.category].join(' ').toLowerCase().includes(keyword)
     return matchesKeyword
       && (selectedRegion.value === '全部区域' || item.region === selectedRegion.value)
@@ -61,7 +64,7 @@ function resetFilters() {
 watch([query, selectedRegion, selectedProvince, selectedCity, selectedCategory, selectedBatch], () => { visibleCount.value = 20 })
 watch(selectedProvince, () => { selectedCity.value = '全部地级市' })
 watch(() => [route.query.province, route.query.city], ([province, city]) => {
-  if (province && provinces.includes(province)) {
+  if (province && provinces.value.includes(province)) {
     selectedProvince.value = province
     selectedRegion.value = '全部区域'
     selectedCity.value = city && cities.value.includes(city) ? city : '全部地级市'
@@ -105,9 +108,14 @@ watch(() => [route.query.province, route.query.city], ([province, city]) => {
 
         <div class="mt-6 flex items-start gap-3 border border-gold/45 bg-gold/10 px-5 py-4 text-xs leading-6 text-ink/60"><Info :size="17" class="mt-1 shrink-0 text-cinnabar" /><p>“{{ metadata.counts.nationalProjects }} 个代表性项目”按项目序号统计；“{{ metadata.counts.nationalRecords }} 条项目子项”包含不同申报地区或单位的新增、扩展记录。因此省市筛选结果以项目子项为计数单位。</p></div>
 
-        <div class="mb-7 mt-10 flex items-end justify-between gap-4"><div><p class="text-xs text-ink/45">国家级项目子项</p><p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ filteredItems.length }}</span> 条记录</p></div><label class="relative hidden sm:block"><span class="sr-only">记录排序</span><select v-model="sortMode" class="appearance-none border-b border-ink/20 bg-transparent py-2 pl-2 pr-8 text-xs text-ink/55 outline-none"><option value="default">按项目序号排序</option><option value="year-desc">公布年份：由近及远</option><option value="year-asc">公布年份：由远及近</option><option value="title">按项目名称排序</option></select><ChevronDown :size="14" class="pointer-events-none absolute right-1 top-2.5 text-ink/40" /></label></div>
+        <div class="mb-7 mt-10 flex items-end justify-between gap-4"><div><p class="text-xs text-ink/45">国家级项目子项</p><p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ isLoading ? '—' : filteredItems.length }}</span> 条记录</p></div><label class="relative hidden sm:block"><span class="sr-only">记录排序</span><select v-model="sortMode" class="appearance-none border-b border-ink/20 bg-transparent py-2 pl-2 pr-8 text-xs text-ink/55 outline-none"><option value="default">按项目序号排序</option><option value="year-desc">公布年份：由近及远</option><option value="year-asc">公布年份：由远及近</option><option value="title">按项目名称排序</option></select><ChevronDown :size="14" class="pointer-events-none absolute right-1 top-2.5 text-ink/40" /></label></div>
 
-        <div v-if="visibleItems.length" class="border-t border-ink/20">
+        <div v-if="isLoading" data-testid="national-loading" class="border-t border-ink/20" role="status" aria-live="polite">
+          <p class="py-5 text-sm text-ink/50">正在异步加载国家级名录数据，筛选条件将在数据就绪后生效…</p>
+          <div v-for="index in 8" :key="index" class="grid animate-pulse grid-cols-[90px_1fr] gap-5 border-t border-ink/10 py-5"><div class="h-4 bg-paper-dark"></div><div><div class="h-5 w-1/2 bg-paper-dark"></div><div class="mt-2 h-3 w-1/3 bg-paper-dark"></div></div></div>
+        </div>
+        <div v-else-if="loadError" class="border-y border-ink/15 py-20 text-center" role="alert"><h2 class="font-serif text-2xl">数据加载失败</h2><p class="mt-3 text-sm text-ink/50">页面和筛选条件已加载，可以在网络恢复后重试。</p><button class="mt-6 bg-pine px-5 py-3 text-sm text-paper" @click="reload">重新加载数据</button></div>
+        <div v-else-if="visibleItems.length" class="border-t border-ink/20">
           <div class="hidden grid-cols-[100px_minmax(220px,1.2fr)_150px_170px_minmax(170px,1fr)_24px] gap-4 border-b border-ink/15 py-4 text-xs text-ink/45 lg:grid"><span>项目编号</span><span>项目名称／申报地区</span><span>类别</span><span>公布时间／类型</span><span>保护单位</span><span></span></div>
           <button v-for="item in visibleItems" :key="item.id" data-testid="national-row" :data-city="item.cityName" class="group grid w-full gap-3 border-b border-ink/15 py-5 text-left transition-colors hover:bg-paper-light lg:grid-cols-[100px_minmax(220px,1.2fr)_150px_170px_minmax(170px,1fr)_24px] lg:items-center lg:gap-4 lg:px-0" @click="emit('open-detail', item)">
             <div class="flex items-center justify-between lg:block"><span class="font-serif text-sm text-cinnabar">{{ item.projectCode }}</span><span class="text-xs text-ink/40 lg:mt-1 lg:block">序号 {{ item.projectSerial }}</span></div>

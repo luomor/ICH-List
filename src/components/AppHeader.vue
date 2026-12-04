@@ -16,14 +16,6 @@ const navItems = [
 
 watch(() => route.path, () => { menuOpen.value = false })
 
-let nationalPreload
-function preload(target) {
-  if (target !== '/national' || route.path === target) return
-  if (!nationalPreload) {
-    nationalPreload = import('../views/NationalView.vue').catch(() => { nationalPreload = null })
-  }
-}
-
 function handleNavClick(event, item) {
   menuOpen.value = false
   if (route.path === item.to && !Object.keys(route.query).length) {
@@ -49,9 +41,6 @@ function handleNavClick(event, item) {
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          @mouseenter="preload(item.to)"
-          @focus="preload(item.to)"
-          @pointerdown="preload(item.to)"
           @click="handleNavClick($event, item)"
           class="relative py-2 text-sm text-paper/70 transition-colors hover:text-paper"
           active-class="!text-paper after:absolute after:inset-x-0 after:-bottom-[18px] after:mx-auto after:h-0.5 after:w-5 after:bg-cinnabar"
@@ -81,9 +70,6 @@ function handleNavClick(event, item) {
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          @mouseenter="preload(item.to)"
-          @focus="preload(item.to)"
-          @pointerdown="preload(item.to)"
           @click="handleNavClick($event, item)"
           class="block border-b border-white/10 py-4 font-serif text-lg text-paper/75 last:border-0"
           active-class="!text-paper"

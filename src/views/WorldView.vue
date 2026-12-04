@@ -3,10 +3,11 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Search, ChevronDown, RotateCcw, SearchX, ArrowDown, Globe2, Info } from 'lucide-vue-next'
 import HeritageCard from '../components/HeritageCard.vue'
-import worldHeritage from '../data/official/world.json'
 import metadata from '../data/official/metadata.json'
+import { useAsyncList } from '../composables/useAsyncList'
 
 const emit = defineEmits(['open-detail'])
+const { items: worldHeritage, isLoading, loadError, reload } = useAsyncList(async () => (await import('../data/official/world.json')).default)
 const route = useRoute()
 const query = ref('')
 const selectedCountry = ref('all')
@@ -15,21 +16,21 @@ const selectedYear = ref('all')
 const sortMode = ref('default')
 const visibleCount = ref(9)
 
-const countries = [...new Set(worldHeritage.flatMap((item) => item.countries))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
-const listTypes = [...new Set(worldHeritage.map((item) => item.listType))]
-const years = [...new Set(worldHeritage.map((item) => item.year).filter(Boolean))].sort((a, b) => b - a)
+const countries = computed(() => [...new Set(worldHeritage.value.flatMap((item) => item.countries))].sort((a, b) => a.localeCompare(b, 'zh-CN')))
+const listTypes = computed(() => [...new Set(worldHeritage.value.map((item) => item.listType))])
+const years = computed(() => [...new Set(worldHeritage.value.map((item) => item.year).filter(Boolean))].sort((a, b) => b - a))
 
 function resolveCountry(value) {
   if (!value) return 'all'
-  if (countries.includes(value)) return value
-  if (value === '中国') return countries.find((name) => name.includes('中华')) || 'all'
-  return countries.find((name) => name.includes(value)) || 'all'
+  if (countries.value.includes(value)) return value
+  if (value === '中国') return countries.value.find((name) => name.includes('中华')) || 'all'
+  return countries.value.find((name) => name.includes(value)) || 'all'
 }
 selectedCountry.value = resolveCountry(route.query.country)
 
 const filteredItems = computed(() => {
   const keyword = query.value.trim().toLowerCase()
-  const result = worldHeritage.filter((item) => {
+  const result = worldHeritage.value.filter((item) => {
     const matchesKeyword = !keyword || [item.title, item.english, item.country, item.listType, item.excerpt].join(' ').toLowerCase().includes(keyword)
     const matchesCountry = selectedCountry.value === 'all' || item.countries.includes(selectedCountry.value) || item.country.includes(selectedCountry.value)
     const matchesType = selectedType.value === 'all' || item.listType === selectedType.value
@@ -53,6 +54,7 @@ function resetFilters() {
 }
 
 watch([query, selectedCountry, selectedType, selectedYear], () => { visibleCount.value = 9 })
+watch(countries, () => { selectedCountry.value = resolveCountry(route.query.country) })
 watch(() => route.query.country, (country) => { selectedCountry.value = resolveCountry(country) })
 </script>
 
@@ -94,11 +96,16 @@ watch(() => route.query.country, (country) => { selectedCountry.value = resolveC
         </div>
 
         <div class="mb-8 mt-10 flex items-end justify-between gap-4">
-          <div><p class="text-xs text-ink/45">UNESCO 名录、名册</p><p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ filteredItems.length }}</span> 条记录</p></div>
+          <div><p class="text-xs text-ink/45">UNESCO 名录、名册</p><p class="mt-2 font-serif text-xl font-medium">找到 <span class="mx-1 text-2xl text-cinnabar">{{ isLoading ? '—' : filteredItems.length }}</span> 条记录</p></div>
           <label class="relative hidden sm:block"><span class="sr-only">项目排序</span><select v-model="sortMode" class="appearance-none border-b border-ink/20 bg-transparent py-2 pl-2 pr-8 text-xs text-ink/55 outline-none focus:border-cinnabar"><option value="default">默认排序</option><option value="year-desc">年份：由近及远</option><option value="year-asc">年份：由远及近</option><option value="title">按项目名称排序</option></select><ChevronDown :size="14" class="pointer-events-none absolute right-1 top-2.5 text-ink/40" /></label>
         </div>
 
-        <div v-if="visibleItems.length" class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-if="isLoading" data-testid="world-loading" class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-live="polite">
+          <p class="col-span-full text-sm text-ink/50">正在异步加载世界非遗数据…</p>
+          <div v-for="index in 6" :key="index" class="animate-pulse"><div class="aspect-[4/3] bg-paper-dark"></div><div class="mt-5 h-5 w-2/3 bg-paper-dark"></div><div class="mt-3 h-3 w-full bg-paper-dark"></div></div>
+        </div>
+        <div v-else-if="loadError" class="border-y border-ink/15 py-20 text-center" role="alert"><h2 class="font-serif text-2xl">数据加载失败</h2><p class="mt-3 text-sm text-ink/50">页面已打开，可以在网络恢复后重新加载数据。</p><button class="mt-6 bg-pine px-5 py-3 text-sm text-paper" @click="reload">重新加载数据</button></div>
+        <div v-else-if="visibleItems.length" class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           <HeritageCard v-for="item in visibleItems" :key="item.id" :item="item" @open="emit('open-detail', { ...item, location: item.country })" />
         </div>
         <div v-else class="border-y border-ink/15 py-20 text-center"><SearchX :size="38" :stroke-width="1.3" class="mx-auto text-cinnabar" /><h2 class="mt-5 font-serif text-2xl font-semibold">没有找到符合条件的项目</h2><p class="mt-3 text-sm text-ink/50">可以减少筛选条件，或尝试其他关键词。</p><button class="mt-6 inline-flex items-center gap-2 bg-pine px-5 py-3 text-sm text-paper" @click="resetFilters"><RotateCcw :size="15" />查看全部记录</button></div>
