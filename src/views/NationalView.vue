@@ -65,6 +65,10 @@ watch(() => [route.query.province, route.query.city], ([province, city]) => {
     selectedProvince.value = province
     selectedRegion.value = '全部区域'
     selectedCity.value = city && cities.value.includes(city) ? city : '全部地级市'
+  } else if (!province) {
+    selectedProvince.value = '全部省区市'
+    selectedCity.value = '全部地级市'
+    selectedRegion.value = '全部区域'
   }
 })
 </script>
