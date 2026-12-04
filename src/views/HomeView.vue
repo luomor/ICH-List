@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ArrowRight, ArrowUpRight, MessagesSquare, Drama, UsersRound, Hammer, Sprout, RefreshCw, CalendarDays } from 'lucide-vue-next'
 import HeritageCard from '../components/HeritageCard.vue'
 import DailyHeritageCard from '../components/DailyHeritageCard.vue'
@@ -11,7 +11,6 @@ const editorialItems = [...worldHeritage, ...chinaHeritage]
 const selectedWorld = ref([])
 let officialWorld = []
 const dailyItems = ref([])
-const kunqu = worldHeritage.find((item) => item.id === 'kunqu')
 const popularProvinces = ['北京市', '江苏省', '浙江省', '福建省', '广东省', '四川省', '云南省', '贵州省']
 
 function present(item) {
@@ -63,6 +62,13 @@ onMounted(async () => {
   ]
 })
 
+const heroDailyEntry = computed(() => dailyItems.value.length ? dailyItems.value[dayNumber % dailyItems.value.length] : null)
+const heroDaily = computed(() => heroDailyEntry.value?.item || null)
+
+function heroImageError(event) {
+  event.target.src = '/images/heritage-placeholder.svg'
+}
+
 const domains = [
   { icon: MessagesSquare, title: '口头传统和表现形式', text: '史诗、神话、歌谣与作为传承媒介的语言。' },
   { icon: Drama, title: '表演艺术', text: '音乐、舞蹈、戏剧、曲艺等现场艺术表达。' },
@@ -103,15 +109,18 @@ const domains = [
             <div class="absolute right-1 top-3 h-32 w-32 rounded-full bg-cinnabar sm:h-44 sm:w-44"></div>
             <div class="absolute bottom-3 left-[8%] right-[12%] top-0 rounded-t-full border border-gold/35 sm:left-[12%] sm:right-[10%]"></div>
             <div class="absolute bottom-7 left-[12%] right-[16%] top-4 overflow-hidden rounded-t-full shadow-2xl sm:left-[16%] sm:right-[14%]">
-              <img :src="kunqu.image" alt="昆曲戏曲人物艺术插画" class="h-full w-full object-cover" fetchpriority="high" />
-              <div class="absolute inset-0 bg-gradient-to-t from-pine-deep/60 via-transparent to-gold/10"></div>
+              <template v-if="heroDaily">
+                <img id="hero-daily-image" :src="heroDaily.image" :alt="`${heroDaily.title}每日推荐图片`" class="h-full w-full object-cover" fetchpriority="high" @error="heroImageError" />
+                <div class="absolute inset-0 bg-gradient-to-t from-pine-deep/60 via-transparent to-gold/10"></div>
+              </template>
+              <div v-else class="grid h-full place-items-center bg-pine-light px-8 text-center font-serif text-sm text-paper/55">正在准备每日推荐…</div>
             </div>
             <div class="vertical-writing absolute right-0 top-[31%] hidden text-xs tracking-[0.35em] text-paper/55 sm:block">口传心授　世代相续</div>
-            <button class="group absolute bottom-0 left-0 flex w-[245px] items-center gap-4 bg-paper p-4 text-left text-ink shadow-image sm:w-[285px] sm:p-5" @click="emit('open-detail', { ...kunqu, scope: 'world', location: '中国' })">
+            <button v-if="heroDaily" id="hero-daily" class="group absolute bottom-0 left-0 flex w-[260px] items-center gap-4 bg-paper p-4 text-left text-ink shadow-image sm:w-[300px] sm:p-5" :aria-label="`查看每日推荐：${heroDaily.title}`" @click="emit('open-detail', heroDaily)">
               <span class="min-w-0 flex-1">
-                <span class="block text-[10px] tracking-[0.12em] text-cinnabar">中国 · 2008 年入选</span>
-                <span class="mt-1.5 block font-serif text-2xl font-semibold">昆曲</span>
-                <span class="mt-1 block truncate text-xs text-ink/50">一腔水磨，六百年风雅</span>
+                <span class="block text-[10px] tracking-[0.08em] text-cinnabar">每日推荐 · {{ heroDailyEntry.label }} · {{ heroDaily.year }} 年</span>
+                <span id="hero-daily-title" class="mt-1.5 line-clamp-2 block font-serif text-xl font-semibold leading-relaxed">{{ heroDaily.title }}</span>
+                <span class="mt-1 block truncate text-xs text-ink/50">{{ heroDaily.excerpt }}</span>
               </span>
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/20 transition-colors group-hover:border-cinnabar group-hover:bg-cinnabar group-hover:text-white"><ArrowUpRight :size="18" /></span>
             </button>
