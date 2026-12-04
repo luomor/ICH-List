@@ -1,0 +1,32 @@
+import { expect } from '@playwright/test'
+import { test, goTo } from './test-base'
+
+test('慢速加载国家级名录时立即显示反馈，完成后进入页面', async ({ page }) => {
+  await page.route(/NationalView\.vue/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    await route.continue()
+  })
+  await goTo(page, '/')
+  const link = page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '国家级名录' })
+  await link.hover()
+  await link.click()
+  await expect(page.getByRole('status')).toContainText('正在载入国家级代表性项目名录')
+  await expect(page.getByRole('heading', { name: /国家级非物质文化遗产/ })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveCount(0)
+})
+
+test('重复点击国家级名录会清除旧筛选并回到页面顶部', async ({ page }) => {
+  await goTo(page, '/national?province=江苏省&city=苏州市')
+  await expect(page.getByLabel('选择省市')).toHaveValue('江苏省')
+  await expect(page.getByLabel('选择地级市')).toHaveValue('苏州市')
+
+  const link = page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '国家级名录' })
+  await link.click()
+  await expect(page.getByLabel('选择省市')).toHaveValue('全部省区市')
+  await expect(page.getByLabel('选择地级市')).toHaveValue('全部地级市')
+  await expect(page.getByTestId('national-row')).toHaveCount(20)
+
+  await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }))
+  await link.click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(100)
+})
