@@ -24,6 +24,7 @@
   "resources": {
     "world": "https://ich.luomor.com/data/world-index.json",
     "chinaUnesco": "https://ich.luomor.com/data/china-unesco.json",
-    "national": "https://ich.luomor.com/data/national-index.json"
+    "national": "https://ich.luomor.com/data/national-index.json",
+    "dailyInsights": "https://ich.luomor.com/data/daily-insights.json"
   }
 }

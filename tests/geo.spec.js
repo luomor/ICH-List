@@ -15,20 +15,24 @@ test('llms 文件提供规范入口、数据口径和46项完整清单', async (
 })
 
 test('机器可读 JSON 数据集条数与网站统计一致', async ({ request }) => {
-  const [chinaResponse, worldResponse, nationalResponse, metadataResponse] = await Promise.all([
+  const [chinaResponse, worldResponse, nationalResponse, metadataResponse, insightResponse] = await Promise.all([
     request.get('/data/china-unesco.json'), request.get('/data/world-index.json'),
     request.get('/data/national-index.json'), request.get('/data/metadata.json'),
+    request.get('/data/daily-insights.json'),
   ])
   const china = await chinaResponse.json()
   const world = await worldResponse.json()
   const national = await nationalResponse.json()
   const metadata = await metadataResponse.json()
+  const insights = await insightResponse.json()
   expect(china).toHaveLength(46)
   expect(world).toHaveLength(637)
   expect(national).toHaveLength(3610)
   expect(china.find((item) => item.title.startsWith('中餐——')).year).toBe(2026)
   expect(china.every((item) => item.sourceUrl.startsWith('https://www.ihchina.cn/'))).toBeTruthy()
   expect(metadata.siteUrl).toBe('https://ich.luomor.com')
+  expect(insights.items).toHaveLength(683)
+  expect(insights.items.filter((item) => item.scope === 'china' && item.curated)).toHaveLength(46)
 })
 
 test('FAQ 可见正文与 FAQPage 结构化数据一致', async ({ page }) => {

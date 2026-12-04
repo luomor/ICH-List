@@ -19,7 +19,7 @@ test('首页、世界非遗国家筛选和全局名录索引搜索', async ({ pa
   page.on('pageerror', (error) => errors.push(error.message))
 
   await goTo(page,'/')
-  await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
+  await expect(page.locator('#daily-insight')).toBeVisible()
   await loadAllImages(page)
   await page.screenshot({ path: 'artifacts/home-desktop.png', fullPage: true, animations: 'disabled' })
 
@@ -117,7 +117,7 @@ test('国家级 3610 条名录按省市筛选、加载和查看详情', async ({
 test('移动端导航、国家级省市查询和响应式布局', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await goTo(page,'/')
-  await expect(page.getByRole('heading', { name: '看见文明 活着的模样' })).toBeVisible()
+  await expect(page.locator('#daily-insight')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
   await loadAllImages(page)
   await page.screenshot({ path: 'artifacts/home-mobile.png', fullPage: true, animations: 'disabled' })

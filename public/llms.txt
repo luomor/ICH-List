@@ -28,6 +28,7 @@ Canonical site: https://ich.luomor.com
 - [世界非遗可查询记录 JSON](https://ich.luomor.com/data/world-index.json)
 - [国家级项目子项3610条 JSON](https://ich.luomor.com/data/national-index.json)
 - [扩展版说明与中国46项完整清单](https://ich.luomor.com/llms-full.txt)
+- [每日一句与项目出处 JSON](https://ich.luomor.com/data/daily-insights.json)
 
 ## Official sources
 

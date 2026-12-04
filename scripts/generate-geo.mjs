@@ -4,6 +4,7 @@ import world from '../src/data/official/world.json' with { type: 'json' }
 import china from '../src/data/official/china-unesco.json' with { type: 'json' }
 import national from '../src/data/official/national.json' with { type: 'json' }
 import metadata from '../src/data/official/metadata.json' with { type: 'json' }
+import dailyInsights from '../src/data/daily-insights.json' with { type: 'json' }
 import { heritageFaqs } from '../src/data/faqs.js'
 
 const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ich.luomor.com').replace(/\/$/, '')
@@ -57,6 +58,7 @@ Canonical site: ${siteUrl}
 - [世界非遗可查询记录 JSON](${siteUrl}/data/world-index.json)
 - [国家级项目子项3610条 JSON](${siteUrl}/data/national-index.json)
 - [扩展版说明与中国46项完整清单](${siteUrl}/llms-full.txt)
+- [每日一句与项目出处 JSON](${siteUrl}/data/daily-insights.json)
 
 ## Official sources
 
@@ -134,6 +136,7 @@ const publicMetadata = {
     world: `${siteUrl}/data/world-index.json`,
     chinaUnesco: `${siteUrl}/data/china-unesco.json`,
     national: `${siteUrl}/data/national-index.json`,
+    dailyInsights: `${siteUrl}/data/daily-insights.json`,
   },
 }
 
@@ -145,5 +148,6 @@ await Promise.all([
   writeFile(path.join(dataOutput, 'china-unesco.json'), `${JSON.stringify(chinaIndex)}\n`),
   writeFile(path.join(dataOutput, 'national-index.json'), `${JSON.stringify(nationalIndex)}\n`),
   writeFile(path.join(dataOutput, 'metadata.json'), `${JSON.stringify(publicMetadata, null, 2)}\n`),
+  writeFile(path.join(dataOutput, 'daily-insights.json'), `${JSON.stringify(dailyInsights)}\n`),
 ])
 console.log(`GEO files generated for ${siteUrl}: llms.txt, llms-full.txt, JSON datasets`)

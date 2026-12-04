@@ -11,6 +11,7 @@ const editorialItems = [...worldHeritage, ...chinaHeritage]
 const selectedWorld = ref([])
 let officialWorld = []
 const dailyItems = ref([])
+const insightItems = ref([])
 const popularProvinces = ['北京市', '江苏省', '浙江省', '福建省', '广东省', '四川省', '云南省', '贵州省']
 
 function present(item) {
@@ -48,13 +49,16 @@ const dailyDate = new Intl.DateTimeFormat('zh-CN', {
 }).format(now)
 
 onMounted(async () => {
-  const [worldModule, chinaModule] = await Promise.all([
+  const [worldModule, chinaModule, insightModule] = await Promise.all([
     import('../data/official/world.json'),
     import('../data/official/china-unesco.json'),
+    import('../data/daily-insights.json'),
   ])
   officialWorld = worldModule.default
   const chinaItems = chinaModule.default
-  const worldDailyPool = officialWorld.filter((item) => !item.countries.includes('中华人民共和国'))
+  insightItems.value = insightModule.default.items
+  const availableWorldInsights = new Set(insightItems.value.filter((insight) => insight.scope === 'world' && insight.text).map((insight) => insight.id))
+  const worldDailyPool = officialWorld.filter((item) => !item.countries.includes('中华人民共和国') && availableWorldInsights.has(`world:${item.sourceId}`))
   randomizeWorld()
   dailyItems.value = [
     { scope: 'world', label: '世界非遗', item: present(worldDailyPool[dayNumber % worldDailyPool.length]), to: '/world' },
@@ -64,6 +68,15 @@ onMounted(async () => {
 
 const heroDailyEntry = computed(() => dailyItems.value.length ? dailyItems.value[dayNumber % dailyItems.value.length] : null)
 const heroDaily = computed(() => heroDailyEntry.value?.item || null)
+const heroInsight = computed(() => {
+  if (!heroDailyEntry.value) return null
+  const id = `${heroDailyEntry.value.scope}:${heroDailyEntry.value.item.sourceId}`
+  return insightItems.value.find((insight) => insight.id === id) || {
+    text: heroDailyEntry.value.item.excerpt,
+    theme: '每日非遗',
+    sourceUrl: heroDailyEntry.value.item.sourceUrl,
+  }
+})
 
 function heroImageError(event) {
   event.target.src = '/images/heritage-placeholder.svg'
@@ -89,10 +102,12 @@ const domains = [
               <span class="mt-1.5 h-2 w-2 shrink-0 bg-cinnabar sm:mt-0"></span>
               <p>Representative List of the Intangible<br class="sm:hidden" /> Cultural Heritage of Humanity</p>
             </div>
-            <h1 class="font-serif text-[48px] font-semibold leading-[1.28] tracking-[0.06em] sm:text-[64px] lg:text-[64px] xl:text-[76px]">
-              看见文明<br /><span class="sm:pl-[1.2em]">活着的模样</span>
-            </h1>
-            <p class="mt-7 max-w-lg text-[15px] leading-8 text-paper/65">跨越山川与岁月，寻找那些仍在歌唱、舞动、制作和庆祝的文化。每一项非遗，都是一群人理解世界的方式。</p>
+            <h1 id="daily-insight" class="max-w-2xl font-serif text-[30px] font-medium leading-[1.65] tracking-[0.03em] sm:text-[38px] lg:text-[38px] xl:text-[42px]" aria-live="polite">{{ heroInsight?.text || '正在准备每日一句非遗故事…' }}</h1>
+            <div v-if="heroDaily && heroInsight" class="mt-6">
+              <p class="text-sm leading-7 text-paper/70"><span class="mr-2 text-gold">{{ heroInsight.theme }}</span>今日推荐《{{ heroDaily.title }}》</p>
+              <a id="daily-insight-source" :href="heroInsight.sourceUrl" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 border-b border-paper/20 pb-1 text-xs text-paper/40 transition-colors hover:border-gold hover:text-gold">查看官方资料与句子出处 <ArrowUpRight :size="13" /></a>
+            </div>
+            <p v-else class="mt-6 text-sm text-paper/45">从入选理由、非遗故事与遗产价值中，每天读懂一个项目。</p>
             <div class="mt-9 flex flex-wrap gap-3">
               <RouterLink to="/world" class="group inline-flex h-12 items-center gap-7 bg-cinnabar px-6 text-sm font-medium text-white transition-colors hover:bg-cinnabar-dark">
                 探索世界非遗 <ArrowRight :size="17" class="transition-transform group-hover:translate-x-1" />
